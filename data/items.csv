@@ -1,0 +1,11 @@
+id,name,category,gear_slot,rarity,base_price,durability_max,enchantable,tags,scope
+garment_branded_cloak,Chameleon Branded Cloak,gear,garment,uncommon,120,40,false,branded;cosmetic;intro,jam_30m
+wpn_iron_greatsword,Iron Greatsword,gear,weapon,common,150,50,true,weapon;mercenary;metal,jam_30m
+wpn_hunter_bow,Hunter Shortbow,gear,weapon,common,140,45,true,weapon;archer;wood,jam_30m
+wpn_apprentice_staff,Apprentice Staff,gear,weapon,uncommon,240,45,true,weapon;mage;magic,jam_30m
+wpn_rusty_dagger,Swift Thief Dagger,gear,weapon,uncommon,220,40,true,weapon;thief;metal,jam_30m
+mat_slime_gel,Giant Slime Gel,material,,common,35,0,false,material;dungeon;alchemy,jam_30m
+pot_minor_hp,Minor Health Potion,potion,,common,60,0,false,potion;consumable,jam_30m
+food_trail_jerky,Spiced Trail Jerky,food,,common,45,0,false,food;consumable,jam_30m
+key_rival_contract,Forged Debt Contract,key_item,,epic,0,0,false,quest;evidence;no_sell,jam_30m
+wpn_abyssal_blade,Abyssal Greatsword,gear,weapon,rare,900,80,true,weapon;dungeon;rare;metal,endless_reuse

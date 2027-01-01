@@ -1,0 +1,8 @@
+id,output_item_id,output_qty,ingredients,gold_cost,category,unlock_week,scope
+rec_minor_hp_potion,pot_minor_hp,1,mat_slime_gel:2,15,potion,1,jam_30m
+rec_trail_jerky,food_trail_jerky,2,mat_slime_gel:1,10,food,1,jam_30m
+rec_iron_greatsword_copy,wpn_iron_greatsword,1,mat_slime_gel:3,80,gear_copy,1,jam_30m
+rec_hunter_bow_copy,wpn_hunter_bow,1,mat_slime_gel:3,75,gear_copy,1,jam_30m
+rec_apprentice_staff_copy,wpn_apprentice_staff,1,mat_slime_gel:4,130,gear_copy,2,jam_30m
+rec_rusty_dagger_copy,wpn_rusty_dagger,1,mat_slime_gel:4,120,gear_copy,3,jam_30m
+rec_abyssal_blade_copy,wpn_abyssal_blade,1,mat_slime_gel:8,500,gear_copy,5,endless_reuse

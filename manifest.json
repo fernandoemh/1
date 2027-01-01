@@ -1,0 +1,25 @@
+{
+  "project": "animal_shop_crawler_jam2027",
+  "repo": "https://github.com/fernandoemh/1",
+  "license_posture": "all_rights_reserved",
+  "jam_window": "2027-01-01..2027-01-28",
+  "modes": ["jam_30m", "endless_reuse"],
+  "target_loop_minutes": [30, 40],
+  "sprite_budget": { "estimated": 866, "ceiling": 1000 },
+  "toolchain": {
+    "engine": "godot_4",
+    "sketch": "krita_colored_lineart",
+    "generator": "pixellab_tier1_apprentice",
+    "cleanup": "aseprite_1.3.18.7",
+    "local_llm_fallback": {
+      "model": "G:\\models\\llm\\qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "runner": "llama.cpp_b13880_cuda12.4",
+      "vram_gb": 8,
+      "cooldown_only": true
+    }
+  },
+  "itch_limits": { "max_compressed_mib": 512, "max_unpacked_gib": 2, "max_entries": 10000 },
+  "assets": {
+    "chameleon_lens_mask": { "path": "assets/vfx/chameleon_lens_mask.png", "scope": "jam_30m" }
+  }
+}

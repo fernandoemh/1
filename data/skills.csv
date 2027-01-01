@@ -1,0 +1,18 @@
+id,unit_id,name,skill_type,unlock_level,mana_cost,cooldown_sec,effect_tags,scope
+sk_merc_heavy_stance,mercenary,Heavy Stance,passive,1,0,0,tank;damage_reduction,jam_30m
+sk_merc_cleave,mercenary,Cleave,active,10,15,6,melee;arc_aoe,jam_30m
+sk_merc_iron_guard,mercenary,Iron Guard,active,20,20,12,shield;taunt,jam_30m
+sk_merc_eclipse_breaker,mercenary,Eclipse Breaker,active,30,40,20,melee;heavy_burst;stagger,jam_30m
+sk_arch_quick_step,archer,Quick Step,passive,1,0,0,kite;move_speed,jam_30m
+sk_arch_piercing_shot,archer,Piercing Shot,active,10,12,5,ranged;pierce,jam_30m
+sk_arch_volley,archer,Volley,active,20,22,10,ranged;cone_aoe,jam_30m
+sk_arch_starfall,archer,Starfall,active,30,38,18,ranged;ground_aoe;multi_hit,jam_30m
+sk_mage_mana_flow,mage,Mana Flow,passive,1,0,0,mana_regen,jam_30m
+sk_mage_ice_shard,mage,Ice Shard,active,10,14,4,magic;chill;projectile,jam_30m
+sk_mage_arcane_sigil,mage,Arcane Sigil,active,20,24,11,magic;zone_buff;burst,jam_30m
+sk_mage_explosion,mage,EXPLOSION,active,30,100,25,magic;screen_shake;aoe;burn;shatter;mana_drain;self_stagger,jam_30m
+sk_thief_sticky_fingers,thief,Sticky Fingers,passive,1,0,0,loot_bonus;speed,jam_30m
+sk_thief_dash_cut,thief,Dash Cut,active,10,10,4,melee;dash;bleed,jam_30m
+sk_thief_smoke_bomb,thief,Smoke Bomb,active,20,18,12,evasion;blind;aoe,jam_30m
+sk_thief_mug_flurry,thief,Mug & Flurry,active,30,32,16,melee;multi_hit;steal_gold,jam_30m
+sk_endless_paragon_stats,all,Paragon Stat Scaling,passive,31,0,0,endless_stat_scaling,endless_reuse

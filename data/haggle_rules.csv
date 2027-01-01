@@ -1,0 +1,7 @@
+id,archetype,preferred_tags,ignored_tags,base_offer_pct,max_offer_pct,max_patience,patience_loss_per_counter,rarity_mult,scope
+haggle_rabbit_merchant,rabbit_merchant,consumable;material,cosmetic,75,95,3,1,0.90,jam_30m
+haggle_fox_adventurer,fox_adventurer,dungeon;rare;weapon,,95,125,4,1,1.25,jam_30m
+haggle_bear_blacksmith,bear_blacksmith,material;metal;weapon,cosmetic;food,90,115,4,1,1.05,jam_30m
+haggle_cat_noble,cat_noble,rare;cosmetic;branded,material,105,145,2,1,1.50,jam_30m
+haggle_dog_guard,dog_guard,weapon;food;potion,,100,115,5,1,1.00,jam_30m
+haggle_endless_collector,endless_collector,dungeon;rare;magic,,110,160,3,1,1.65,endless_reuse

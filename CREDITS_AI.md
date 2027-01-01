@@ -1,0 +1,34 @@
+# AI Tools & Asset Disclosure — Animal Shopkeeper & Dungeon Crawler (Jam 2027)
+
+- **Project**: `animal_shop_crawler_jam2027`
+- **Repository**: `https://github.com/fernandoemh/1` (`main`)
+- **License Posture**: All Rights Reserved
+- **Jam Window**: 2027-01-01 to 2027-01-28
+
+This document discloses all AI-assisted tools used during development for jam compliance and submission transparency.
+
+## Declared Tools & Roles
+
+| Category | Tool / Model | Scope of Use | Human Authoring & Review |
+| --- | --- | --- | --- |
+| Sprite Generation | PixelLab (Tier 1 Apprentice) | Generating pixel-art sprite candidates from original Krita colored lineart sketches (`sketches/`). | Base poses/expressions hand-drawn in Krita; all outputs cleaned, repivoted, and packed manually in Aseprite v1.3.18.7. |
+| Coding & Orchestration | Google Antigravity | Modular Godot 4 GDScript scaffolding, data schema stubs, and repository hygiene under hub-and-spoke batch direction. | Architecture, design contracts (`DESIGN.md`, `manifest.json`), review, and integration owned by project author. |
+| Local LLM Fallback | `qwen2.5-coder-7b-instruct-q4_k_m.gguf` (`llama.cpp` b13880, CUDA 12.4) | Cooldown-only bounded one-shot coding/text assistance (local RTX 3070 8 GB). | Outputs reviewed and integrated manually by project author. |
+
+## Non-AI Production Tools
+
+- **Engine**: Godot 4
+- **Sketching**: Krita (colored lineart)
+- **Sprite Cleanup & Atlases**: Aseprite v1.3.18.7
+
+## Attribution Log (Update Per Batch)
+
+| Batch / Date | Asset or Module Path | Scope (`jam_30m` \| `endless_reuse`) | AI Tool Used | Human Review / Cleanup |
+| --- | --- | --- | --- | --- |
+| Batch 1 (2027-01-01) | `.gitignore`, `data/*.csv`, `src/core/csv_registry.gd`, `CREDITS_AI.md` | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
+| _TBD_ | `assets/vfx/chameleon_lens_mask.png` | `jam_30m` | _TBD_ | _TBD_ |
+
+## Compliance Notes
+
+- Keep API keys, secrets, `.ase`/`.aseprite` staging files, and local model weights out of Git (enforced via `.gitignore`).
+- Update the Attribution Log above before packaging the final itch.io submission and >=60s gameplay trailer.

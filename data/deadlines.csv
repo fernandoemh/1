@@ -1,0 +1,6 @@
+id,week,due_day,due_tick,gold_due,scaling_mult,fail_ending_id,notes,scope
+deadline_week1,1,5,late_afternoon,500,1.0,ending_debt_stick_bundle,Week 1 Friday debt check (Mercenary + Archer),jam_30m
+deadline_week2,2,10,late_afternoon,1200,1.0,ending_debt_stick_bundle,Week 2 Friday debt check (Mage + floors 4-6),jam_30m
+deadline_week3,3,15,late_afternoon,2500,1.0,ending_debt_stick_bundle,Week 3 Friday debt check (Thief + Market Craze + floors 7-9),jam_30m
+deadline_week4,4,20,late_afternoon,5000,1.0,ending_debt_stick_bundle,Week 4 Friday debt check (Rival wager + Stage 10 contract resolution),jam_30m
+deadline_endless_weekly,5,25,late_afternoon,7500,1.35,ending_debt_stick_bundle,Post-credits infinite weekly debt scaling,endless_reuse
