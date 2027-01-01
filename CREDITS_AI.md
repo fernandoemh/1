@@ -37,6 +37,7 @@ This document discloses all AI-assisted tools used during development for jam co
 | Batch 14 (2027-01-01) | `src/core/chameleon_pet_rig.gd`, `src/greybox/dungeon.gd`, `CREDITS_AI.md` (homing/magnet loot pull toward chameleon pet rig with arrival collection) | `jam_30m` | Google Antigravity | Pending author review |
 | Batch 15 (2027-01-01) | `src/core/chameleon_pet_rig.gd`, `src/greybox/dungeon.gd`, `CREDITS_AI.md` (switched loot collection to pet-gremlin homing toward stationary/bobbing drops with leash return) | `jam_30m` | Google Antigravity | Pending author review |
 | Batch 16 (2027-01-01) | `src/greybox/dungeon.gd`, `CREDITS_AI.md` (chameleon treasure-detection toast pool with single-target debounce and auto-clear/fade) | `jam_30m` | Google Antigravity | Pending author review |
+| Batch 17 (2027-01-01) | `src/greybox/dungeon.gd`, `CREDITS_AI.md` (Thief passive, Dash Cut [Q], Tease & Sidestep [E] shade decoy with max 1 / 3 hits / 3.0s / synced attack cadence, and Curtain Call [R] steal/damage) | `jam_30m` | Google Antigravity | Pending author review |
 | _TBD_ | `assets/vfx/chameleon_lens_mask.png` | `jam_30m` | _TBD_ | _TBD_ |
 
 ## Compliance Notes

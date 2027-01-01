@@ -93,6 +93,16 @@ const PET_TOAST_FADE_DURATION := 0.35
 @export var skill_e_action: StringName = &"dungeon_skill_e"
 @export var skill_r_action: StringName = &"dungeon_skill_r"
 
+## Thief kit configuration (Passive: Sticky Fingers, Q: Dash Cut, E: Tease & Sidestep shade, R: Curtain Call).
+@export_range(1.0, 1.5, 0.05) var thief_passive_speed_mult: float = 1.15
+@export var thief_passive_gold_bonus: int = 5
+@export_range(1, 10, 1) var shade_max_hits: int = 3
+@export_range(0.5, 10.0, 0.25) var shade_duration: float = 3.0
+@export_range(0.25, 2.0, 0.05) var shade_damage_mult: float = 1.0
+@export var curtain_call_radius: float = 175.0
+@export var curtain_call_damage: int = 2
+@export var curtain_call_steal_gold: int = 20
+
 ## Swappable greybox monster configuration.
 @export var monster_scene_override: PackedScene
 @export var monster_texture_override: Texture2D
@@ -118,6 +128,7 @@ var _last_hint_text: String = ""
 var _loot_drops: Array[Dictionary] = []
 var _monsters: Array[Dictionary] = []
 var _skill_slots: Dictionary = {}
+var _active_shade: Dictionary = {}
 
 var _adventurer_node: Node2D
 var _adventurer_visual_slot: Node2D
@@ -149,6 +160,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_update_movement(delta)
 	_update_attack(delta)
+	_update_thief_shade(delta)
 	_update_monsters(delta)
 	_update_skill_cooldowns(delta)
 	_update_loot_pickups(delta)
@@ -261,7 +273,7 @@ func _update_movement(delta: float) -> void:
 		if absf(dir.x) > 0.1:
 			_trail_side = -signf(dir.x)
 			_update_pet_follow_offset()
-		var next_pos := _adventurer_node.position + dir * MOVE_SPEED * delta
+		var next_pos := _adventurer_node.position + dir * (MOVE_SPEED * thief_passive_speed_mult) * delta
 		var half_w := (ADVENTURER_SIZE.x * adventurer_rig_scale.x) * 0.5
 		var half_h := _get_effective_adventurer_height() * 0.5
 		next_pos.x = clampf(next_pos.x, ARENA_RECT.position.x + half_w + 6.0, ARENA_RECT.end.x - half_w - 6.0)
@@ -460,7 +472,13 @@ func _update_monsters(delta: float) -> void:
 
 		var w_timer := float(m["wander_timer"]) - delta
 		var w_dir: Vector2 = m["wander_dir"] as Vector2
-		if w_timer <= 0.0:
+		if _is_shade_active():
+			var shade_node: Node2D = _active_shade["node"] as Node2D
+			var to_shade := shade_node.position - m_node.position
+			if to_shade.length() <= 240.0 and to_shade.length() > 6.0:
+				w_dir = to_shade.normalized()
+				m["wander_dir"] = w_dir
+		elif w_timer <= 0.0:
 			w_dir = _random_wander_dir()
 			m["wander_dir"] = w_dir
 			w_timer = randf_range(1.4, 2.6)
@@ -481,24 +499,24 @@ func _update_monsters(delta: float) -> void:
 func _init_skill_slots() -> void:
 	_skill_slots = {
 		"Q": {
-			"id": "skill_lv10_stub",
+			"id": "thief_dash_cut",
 			"action": skill_q_action,
 			"fallback_key": KEY_Q,
 			"cooldown": 4.0,
 			"timer": 0.0,
 		},
 		"E": {
-			"id": "skill_lv20_stub",
+			"id": "thief_tease_sidestep",
 			"action": skill_e_action,
 			"fallback_key": KEY_E,
-			"cooldown": 8.0,
+			"cooldown": 6.0,
 			"timer": 0.0,
 		},
 		"R": {
-			"id": "skill_lv30_stub",
+			"id": "thief_curtain_call",
 			"action": skill_r_action,
 			"fallback_key": KEY_R,
-			"cooldown": 14.0,
+			"cooldown": 12.0,
 			"timer": 0.0,
 		},
 	}
@@ -522,14 +540,236 @@ func _try_trigger_skill(slot_key: String) -> void:
 		_refresh_hud("Skill [%s] cooling down (%.1fs)." % [slot_key, remaining])
 		return
 	slot["timer"] = float(slot.get("cooldown", 4.0))
-	_on_skill_stub_triggered(slot_key, skill_id)
+	var summary := _on_skill_stub_triggered(slot_key, skill_id)
 	skill_triggered.emit(slot_key, skill_id)
-	_refresh_hud("Skill [%s] triggered (%s) — CD %.1fs." % [slot_key, skill_id, float(slot["cooldown"])])
+	if not summary.is_empty():
+		_refresh_hud(summary)
+	else:
+		_refresh_hud("Skill [%s] triggered (%s) — CD %.1fs." % [slot_key, skill_id, float(slot["cooldown"])])
 
 
-## Extension point: plug concrete Mercenary/Archer/Mage/Thief skill behavior here later.
-func _on_skill_stub_triggered(_slot_key: String, _skill_id: String) -> void:
-	pass
+## Extension point: concrete Thief skills (Q: Dash Cut, E: Tease & Sidestep shade, R: Curtain Call).
+func _on_skill_stub_triggered(slot_key: String, _skill_id: String) -> String:
+	match slot_key:
+		"Q":
+			return _execute_thief_dash_cut()
+		"E":
+			return _execute_thief_tease_sidestep()
+		"R":
+			return _execute_thief_curtain_call()
+	return ""
+
+
+func _execute_thief_dash_cut() -> String:
+	var start_pos := _adventurer_node.position
+	var dash_dir := facing_dir.normalized() if facing_dir.length() > 0.01 else Vector2.RIGHT
+	var target_pos := _clamp_adventurer_pos(start_pos + dash_dir * 110.0)
+	var hits := 0
+	for i in range(_monsters.size()):
+		var m: Dictionary = _monsters[i]
+		if not bool(m.get("alive", false)):
+			continue
+		var m_pos: Vector2 = (m["node"] as Node2D).position
+		var closest := Geometry2D.get_closest_point_to_segment(m_pos, start_pos, target_pos)
+		if m_pos.distance_to(closest) <= MONSTER_SIZE.x * 0.9:
+			_damage_monster(i, 1, dash_dir)
+			hits += 1
+	_adventurer_node.position = target_pos
+	_update_facing_visuals()
+	return "Dash Cut [Q]! Dashed & hit %d cube(s)." % hits
+
+
+func _execute_thief_tease_sidestep() -> String:
+	var pre_dash_pos := _adventurer_node.position
+	var pre_dash_facing := facing_dir.normalized() if facing_dir.length() > 0.01 else Vector2.RIGHT
+	var sidestep_dir := Vector2(-pre_dash_facing.y, pre_dash_facing.x)
+	var next_pos := _clamp_adventurer_pos(pre_dash_pos + sidestep_dir * 86.0)
+	if next_pos.distance_to(pre_dash_pos) < 32.0:
+		next_pos = _clamp_adventurer_pos(pre_dash_pos - sidestep_dir * 86.0)
+	_adventurer_node.position = next_pos
+	_update_facing_visuals()
+	_spawn_thief_shade(pre_dash_pos, pre_dash_facing)
+	return "Tease & Sidestep [E]! Shade decoy active (%d hits / %.1fs)." % [shade_max_hits, shade_duration]
+
+
+func _execute_thief_curtain_call() -> String:
+	var origin := _adventurer_node.position
+	var hits := 0
+	var total_stolen := 0
+	for i in range(_monsters.size()):
+		var m: Dictionary = _monsters[i]
+		if not bool(m.get("alive", false)):
+			continue
+		var m_node: Node2D = m["node"] as Node2D
+		if m_node.position.distance_to(origin) <= curtain_call_radius:
+			var push_dir := (m_node.position - origin).normalized()
+			var steal_amt := curtain_call_steal_gold + thief_passive_gold_bonus
+			loot_gold += steal_amt
+			total_stolen += steal_amt
+			spawn_loot_drop(m_node.position + Vector2(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0)))
+			_damage_monster(i, curtain_call_damage, push_dir)
+			hits += 1
+	return "Curtain Call [R]! Hit %d cube(s), stole +%dg." % [hits, total_stolen]
+
+
+func _clamp_adventurer_pos(pos: Vector2) -> Vector2:
+	var half_w := (ADVENTURER_SIZE.x * adventurer_rig_scale.x) * 0.5
+	var half_h := _get_effective_adventurer_height() * 0.5
+	return Vector2(
+		clampf(pos.x, ARENA_RECT.position.x + half_w + 6.0, ARENA_RECT.end.x - half_w - 6.0),
+		clampf(pos.y, ARENA_RECT.position.y + half_h + 6.0, ARENA_RECT.end.y - half_h - 6.0)
+	)
+
+
+func _is_shade_active() -> bool:
+	return not _active_shade.is_empty() and is_instance_valid(_active_shade.get("node"))
+
+
+func _despawn_thief_shade() -> void:
+	if _active_shade.has("node") and is_instance_valid(_active_shade["node"]):
+		(_active_shade["node"] as Node2D).queue_free()
+	_active_shade.clear()
+
+
+func _spawn_thief_shade(spawn_pos: Vector2, shade_facing: Vector2) -> void:
+	_despawn_thief_shade()
+
+	var shade_root := Node2D.new()
+	shade_root.name = "ThiefShadeDecoy"
+	shade_root.position = spawn_pos
+	shade_root.z_index = MONSTER_Z_INDEX
+	add_child(shade_root)
+
+	var visual_slot := Node2D.new()
+	visual_slot.name = "ShadeVisualSlot"
+	visual_slot.scale = adventurer_rig_scale
+	visual_slot.modulate = Color(0.62, 0.78, 0.92, 0.55)
+	shade_root.add_child(visual_slot)
+
+	if adventurer_visual_override != null:
+		var dup := adventurer_visual_override.duplicate()
+		if dup is Node2D:
+			visual_slot.add_child(dup)
+	elif adventurer_texture != null:
+		var spr := Sprite2D.new()
+		spr.texture = adventurer_texture
+		visual_slot.add_child(spr)
+	else:
+		var box_size := Vector2(ADVENTURER_SIZE.x, adventurer_height)
+		var body := ColorRect.new()
+		body.color = Color.WHITE
+		body.position = -box_size * 0.5
+		body.size = box_size
+		visual_slot.add_child(body)
+
+		var core := ColorRect.new()
+		core.color = Color.BLACK
+		core.position = Vector2(-6.0, -6.0)
+		core.size = Vector2(12.0, 12.0)
+		visual_slot.add_child(core)
+
+	var attack_pivot := Node2D.new()
+	attack_pivot.name = "ShadeAttackPivot"
+	attack_pivot.rotation = shade_facing.angle()
+	shade_root.add_child(attack_pivot)
+
+	var stick_vis := ColorRect.new()
+	stick_vis.color = Color(0.75, 0.88, 1.0, 0.7)
+	stick_vis.position = Vector2(ADVENTURER_SIZE.x * 0.5, -STICK_THICKNESS * 0.5)
+	stick_vis.size = Vector2(STICK_LENGTH, STICK_THICKNESS)
+	stick_vis.visible = false
+	attack_pivot.add_child(stick_vis)
+
+	var half_h := _get_effective_adventurer_height() * 0.5
+	var shade_lbl := _make_label("SHADE %d/%d" % [shade_max_hits, shade_max_hits], Vector2(-46.0, half_h + 4.0), Vector2(92.0, 20.0), 12)
+	shade_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	shade_root.add_child(shade_lbl)
+
+	_active_shade = {
+		"node": shade_root,
+		"visual_slot": visual_slot,
+		"attack_pivot": attack_pivot,
+		"stick_vis": stick_vis,
+		"label": shade_lbl,
+		"facing": shade_facing,
+		"hits_left": shade_max_hits,
+		"duration_left": shade_duration,
+		"attack_timer": 0.0,
+		"cooldown_timer": 0.0,
+		"hit_invuln": 0.0,
+		"hit_monsters": {},
+	}
+
+
+func _update_thief_shade(delta: float) -> void:
+	if not _is_shade_active():
+		return
+
+	var duration_left := float(_active_shade["duration_left"]) - delta
+	_active_shade["duration_left"] = duration_left
+	if duration_left <= 0.0 or int(_active_shade["hits_left"]) <= 0:
+		_despawn_thief_shade()
+		_refresh_hud("Thief shade decoy dissipated.")
+		return
+
+	var shade_node: Node2D = _active_shade["node"] as Node2D
+	var stick_vis: ColorRect = _active_shade["stick_vis"] as ColorRect
+	var shade_facing: Vector2 = _active_shade["facing"] as Vector2
+
+	# Sync shade attack cadence to player ATTACK_COOLDOWN / ATTACK_DURATION
+	var cd := maxf(0.0, float(_active_shade["cooldown_timer"]) - delta)
+	var atk_t := maxf(0.0, float(_active_shade["attack_timer"]) - delta)
+	_active_shade["cooldown_timer"] = cd
+	_active_shade["attack_timer"] = atk_t
+
+	if cd <= 0.0:
+		_active_shade["cooldown_timer"] = ATTACK_COOLDOWN
+		_active_shade["attack_timer"] = ATTACK_DURATION
+		(_active_shade["hit_monsters"] as Dictionary).clear()
+		atk_t = ATTACK_DURATION
+		stick_vis.visible = true
+
+	if atk_t > 0.0:
+		_check_shade_stick_hit(shade_node.position, shade_facing)
+	else:
+		stick_vis.visible = false
+
+	# Monsters bumping the teased shade reduce hits_left (max_hits = 3)
+	var invuln := maxf(0.0, float(_active_shade["hit_invuln"]) - delta)
+	_active_shade["hit_invuln"] = invuln
+	if invuln <= 0.0:
+		for m in _monsters:
+			if not bool(m.get("alive", false)):
+				continue
+			var m_node: Node2D = m["node"] as Node2D
+			if m_node.position.distance_to(shade_node.position) <= (ADVENTURER_SIZE.x + MONSTER_SIZE.x) * 0.45:
+				var hits_left := int(_active_shade["hits_left"]) - 1
+				_active_shade["hits_left"] = hits_left
+				_active_shade["hit_invuln"] = 0.4
+				(_active_shade["label"] as Label).text = "SHADE %d/%d" % [hits_left, shade_max_hits]
+				if hits_left <= 0:
+					_despawn_thief_shade()
+					_refresh_hud("Thief shade decoy shattered after %d hits!" % shade_max_hits)
+					return
+				break
+
+
+func _check_shade_stick_hit(shade_pos: Vector2, shade_facing: Vector2) -> void:
+	var hit_map: Dictionary = _active_shade["hit_monsters"] as Dictionary
+	var stick_mid := shade_pos + shade_facing * (ADVENTURER_SIZE.x * 0.5 + STICK_LENGTH * 0.4)
+	var stick_tip := shade_pos + shade_facing * (ADVENTURER_SIZE.x * 0.5 + STICK_LENGTH * 0.85)
+	var dmg := maxi(1, int(round(1.0 * shade_damage_mult)))
+	for i in range(_monsters.size()):
+		if hit_map.has(i):
+			continue
+		var m: Dictionary = _monsters[i]
+		if not bool(m.get("alive", false)):
+			continue
+		var m_node: Node2D = m["node"] as Node2D
+		var bounds := Rect2(m_node.position - MONSTER_SIZE * 0.5, MONSTER_SIZE).grow(12.0)
+		if bounds.has_point(stick_mid) or bounds.has_point(stick_tip):
+			hit_map[i] = true
+			_damage_monster(i, dmg, shade_facing)
 
 
 func _update_skill_cooldowns(delta: float) -> void:
@@ -640,7 +880,7 @@ func _collect_loot_drop_at(index: int) -> void:
 	var drop: Dictionary = _loot_drops[index]
 	var drop_node: Node2D = drop.get("node") as Node2D
 	var item_id := str(drop.get("item_id", loot_item_id))
-	var gold_amt := int(drop.get("gold", loot_gold_value))
+	var gold_amt := int(drop.get("gold", loot_gold_value)) + thief_passive_gold_bonus
 	loot_items += 1
 	loot_gold += gold_amt
 	loot_collected.emit(item_id, gold_amt)
