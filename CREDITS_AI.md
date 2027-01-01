@@ -30,6 +30,8 @@ This document discloses all AI-assisted tools used during development for jam co
 | Batch 5 (2027-01-01) | `data/characters.csv`, `data/characters.csv.import`, `src/core/csv_registry.gd`, `src/greybox/main.gd` (customer archetypes & preferred-tag sale multiplier) | `jam_30m` | Google Antigravity | Pending author review |
 | Batch 6 (2027-01-01) | `data/haggle_rules.csv.import`, `data/characters.csv`, `data/events.csv`, `data/events.csv.import`, `src/core/csv_registry.gd`, `src/greybox/main.gd` (haggle pitch flow, character identity fields, events stub & extension hooks) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | Batch 7 (2027-01-01) | `src/greybox/main.gd`, `CREDITS_AI.md` (1152x648 HUD/panel layout fixes & F9 quick demo reset) | `jam_30m` | Google Antigravity | Pending author review |
+| Batch 8 (2027-01-01) | `src/greybox/main.gd` (fixed misplaced F9 blocks & added F8 debug-events tick toggle) | `jam_30m` | Google Antigravity | Pending author review |
+| Batch 9 (2027-01-01) | `tools/check_csvs.py`, `CREDITS_AI.md` (lightweight CSV & scope-tag validator for `items`, `characters`, `events`, `deadlines`) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | _TBD_ | `assets/vfx/chameleon_lens_mask.png` | `jam_30m` | _TBD_ | _TBD_ |
 
 ## Compliance Notes
