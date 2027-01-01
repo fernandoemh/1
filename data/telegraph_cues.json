@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0",
+  "scope_default": "jam_30m",
+  "_validation": {
+    "note": "Schema-consistent telegraph contract aligned with combat_balance.json (boss_one_shot_rules, stage_escalation) and gear_affixes.final.json (shared 4-stat model and attack_time cadence) under jam_30m / endless_reuse scopes.",
+    "companion_files": [
+      "res://data/combat_balance.json",
+      "res://data/gear_affixes.final.json"
+    ],
+    "core_stats": ["atk", "matk", "armor", "magic_resist"],
+    "valid_scopes": ["jam_30m", "endless_reuse"]
+  },
+  "severity_colors": {
+    "heavy": {
+      "color_name": "amber",
+      "fill_hex": "#F5A62344",
+      "outline_hex": "#F5A623EE",
+      "lock_flash_hex": "#FFD166FF",
+      "pulse_hz": 2.5,
+      "scope": "jam_30m"
+    },
+    "lethal": {
+      "color_name": "red",
+      "fill_hex": "#E0243C55",
+      "outline_hex": "#FF1E42FF",
+      "lock_flash_hex": "#FFFFFFEE",
+      "pulse_hz": 6.0,
+      "scope": "jam_30m"
+    }
+  },
+  "lock_ratio_defaults": {
+    "monster_heavy": 0.7,
+    "boss_heavy": 0.75,
+    "boss_lethal": 0.8,
+    "scope": "jam_30m"
+  },
+  "normal_monster_special": {
+    "telegraph_ms": {
+      "min": 1000,
+      "max": 2000
+    },
+    "scope": "jam_30m"
+  },
+  "boss_skill_cancel_move_sec": 3.0,
+  "shapes": {
+    "line": {
+      "required_params": ["length_px", "width_px"],
+      "defaults": {
+        "length_px": 220.0,
+        "width_px": 40.0,
+        "lock_ratio": 0.75
+      },
+      "scope": "jam_30m"
+    },
+    "circle": {
+      "required_params": ["radius_px"],
+      "defaults": {
+        "radius_px": 84.0,
+        "lock_ratio": 0.7
+      },
+      "scope": "jam_30m"
+    },
+    "cone": {
+      "required_params": ["radius_px", "arc_deg"],
+      "defaults": {
+        "radius_px": 140.0,
+        "arc_deg": 70.0,
+        "lock_ratio": 0.75
+      },
+      "scope": "jam_30m"
+    },
+    "ring": {
+      "required_params": ["inner_radius_px", "outer_radius_px"],
+      "defaults": {
+        "inner_radius_px": 56.0,
+        "outer_radius_px": 132.0,
+        "lock_ratio": 0.8
+      },
+      "scope": "jam_30m"
+    }
+  },
+  "sfx_slots": {
+    "monsters": {
+      "windup_heavy": "sfx_telegraph_monster_heavy",
+      "lock_flash": "sfx_telegraph_lock_tick",
+      "impact": "sfx_impact_monster_heavy",
+      "scope": "jam_30m"
+    },
+    "bosses": {
+      "windup_heavy": "sfx_telegraph_boss_heavy",
+      "windup_lethal": "sfx_telegraph_boss_lethal_alarm",
+      "lock_flash": "sfx_telegraph_boss_lock_chime",
+      "impact_lethal": "sfx_impact_boss_lethal",
+      "scope": "jam_30m"
+    }
+  },
+  "cues": [
+    {
+      "id": "cue_monster_heavy_lunge",
+      "owner_type": "monster",
+      "shape": "line",
+      "severity": "heavy",
+      "lock_ratio": 0.7,
+      "params": { "length_px": 180.0, "width_px": 36.0 },
+      "sfx_id": "sfx_telegraph_monster_heavy",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_monster_heavy_slam",
+      "owner_type": "monster",
+      "shape": "circle",
+      "severity": "heavy",
+      "lock_ratio": 0.7,
+      "params": { "radius_px": 72.0 },
+      "sfx_id": "sfx_telegraph_monster_heavy",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_slime_titan_slam",
+      "owner_type": "boss",
+      "boss_id": "boss_giant_slime",
+      "mechanic_id": "slime_titan_slam",
+      "shape": "circle",
+      "severity": "lethal",
+      "lock_ratio": 0.8,
+      "params": { "radius_px": 124.0 },
+      "sfx_id": "sfx_telegraph_boss_lethal_alarm",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_prismatic_obliteration_beam",
+      "owner_type": "boss",
+      "boss_id": "boss_arcane_warden",
+      "mechanic_id": "prismatic_obliteration_beam",
+      "shape": "line",
+      "severity": "lethal",
+      "lock_ratio": 0.8,
+      "params": { "length_px": 420.0, "width_px": 54.0 },
+      "sfx_id": "sfx_telegraph_boss_lethal_alarm",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_gilded_guillotine_cleave",
+      "owner_type": "boss",
+      "boss_id": "boss_vault_colossus",
+      "mechanic_id": "gilded_guillotine_cleave",
+      "shape": "cone",
+      "severity": "lethal",
+      "lock_ratio": 0.8,
+      "params": { "radius_px": 175.0, "arc_deg": 95.0 },
+      "sfx_id": "sfx_telegraph_boss_lethal_alarm",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_back_hole_collapse",
+      "owner_type": "boss",
+      "boss_id": "boss_rival_trapmaster",
+      "mechanic_id": "back_hole_collapse",
+      "shape": "ring",
+      "severity": "lethal",
+      "lock_ratio": 0.8,
+      "params": { "inner_radius_px": 64.0, "outer_radius_px": 190.0 },
+      "sfx_id": "sfx_telegraph_boss_lethal_alarm",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_debt_collectors_verdict",
+      "owner_type": "boss",
+      "boss_id": "boss_endless_rival_rematch",
+      "mechanic_id": "debt_collectors_verdict",
+      "shape": "ring",
+      "severity": "lethal",
+      "lock_ratio": 0.82,
+      "params": { "inner_radius_px": 56.0, "outer_radius_px": 210.0 },
+      "sfx_id": "sfx_telegraph_boss_lethal_alarm",
+      "scope": "endless_reuse"
+    }
+  ]
+}

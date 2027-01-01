@@ -25,6 +25,41 @@
       "scope": "jam_30m",
       "role": "loot_pickup_pet",
       "replaceable": true
+    },
+    "jam_30m_party_combined": {
+      "path": "sketches/jam_30m_party_combined.png",
+      "scope": "jam_30m",
+      "endless_reuse": true,
+      "role": "turnaround_reference_combined",
+      "replaceable": true
+    },
+    "jam_30m_mercenary_lion_turnaround": {
+      "path": "sketches/jam_30m_mercenary_lion_turnaround.png.png",
+      "scope": "jam_30m",
+      "endless_reuse": true,
+      "role": "turnaround_reference_mercenary",
+      "replaceable": true
+    },
+    "jam_30m_archer_rabbit_turnaround": {
+      "path": "sketches/jam_30m_archer_rabbit_turnaround.png.png",
+      "scope": "jam_30m",
+      "endless_reuse": true,
+      "role": "turnaround_reference_archer",
+      "replaceable": true
+    },
+    "jam_30m_mage_squirrel_turnaround": {
+      "path": "sketches/jam_30m_mage_squirrel_turnaround.png.png",
+      "scope": "jam_30m",
+      "endless_reuse": true,
+      "role": "turnaround_reference_mage",
+      "replaceable": true
+    },
+    "jam_30m_thief_cat_turnaround": {
+      "path": "sketches/jam_30m_thief_cat_turnaround.png.png",
+      "scope": "jam_30m",
+      "endless_reuse": true,
+      "role": "turnaround_reference_thief",
+      "replaceable": true
     }
   }
 }

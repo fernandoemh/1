@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0",
+  "scope_default": "jam_30m",
+  "_validation": {
+    "note": "Reconciled 4-stat combat contract shared with gear_affixes.final.json and telegraph_cues.json; all blocks carry jam_30m or endless_reuse scope tags.",
+    "companion_files": [
+      "res://data/gear_affixes.final.json",
+      "res://data/telegraph_cues.json"
+    ],
+    "core_stats": ["atk", "matk", "armor", "magic_resist"],
+    "valid_scopes": ["jam_30m", "endless_reuse"]
+  },
+  "dps_normalization": {
+    "formula": "weapon_dmg = target_dps * attack_time",
+    "target_dps_base": 10.0,
+    "target_dps_per_enchant_tier_mult": 1.2,
+    "attack_time_source": "res://data/gear_affixes.final.json",
+    "class_attack_time_defaults": {
+      "warrior": 2.0,
+      "archer": 0.8,
+      "mage": 1.0,
+      "thief": 0.5
+    },
+    "class_target_dps_mult": {
+      "warrior": 1.0,
+      "archer": 1.0,
+      "mage": 1.05,
+      "thief": 1.0
+    },
+    "scope": "jam_30m"
+  },
+  "mercenary": {
+    "passive_heavy_stance": {
+      "splash_ratio": 0.5,
+      "splash_radius_px": 72.0,
+      "damage_reduction_pct": 15.0,
+      "scope": "jam_30m"
+    },
+    "charged_spin": {
+      "min_charge_sec": 0.35,
+      "max_charge_sec": 1.2,
+      "damage_mult_min": 1.25,
+      "damage_mult_max": 2.5,
+      "spin_duration_sec": 0.45,
+      "spin_radius_px": 96.0,
+      "tick_count": 3,
+      "move_speed_mult_while_charging": 0.45,
+      "move_speed_mult_while_spinning": 0.75,
+      "knockback_px": 48.0,
+      "cooldown_sec": 5.0,
+      "scope": "jam_30m"
+    }
+  },
+  "defense_caps": {
+    "dodge_cap": 0.6,
+    "scope": "jam_30m"
+  },
+  "vitality": {
+    "hp_per_level_flat": 12,
+    "hp_regen_pct": 0.01,
+    "regen_mode": "continuous",
+    "regen_mode_options": ["continuous", "out_of_combat"],
+    "scope": "jam_30m"
+  },
+  "thief": {
+    "base_dodge": 0.2,
+    "dodge_cap": 0.6,
+    "scope": "jam_30m"
+  },
+  "archer": {
+    "move_speed_mult": 1.2,
+    "scope": "jam_30m"
+  },
+  "mage": {
+    "mana_shield": {
+      "unconditional_regen": true,
+      "regen_per_sec": 4.0,
+      "regen_delay_sec": 0.0,
+      "max_shield_mana_ratio": 0.5,
+      "damage_absorb_ratio": 0.75,
+      "scope": "jam_30m"
+    }
+  },
+  "stage_escalation": {
+    "formula": "enemy_dmg = base_enemy_dmg * (1.0 + (stage - 1) * dmg_ramp_per_stage)",
+    "stage_count_jam_30m": 10,
+    "dmg_ramp_per_stage": 0.15,
+    "boss_stage_dmg_bonus_mult": 1.25,
+    "endless_extra_dmg_ramp_per_stage": 0.2,
+    "scope": "jam_30m"
+  },
+  "boss_one_shot_rules": {
+    "min_telegraphed_lethal_per_boss": 1,
+    "default_telegraph_sec": 1.35,
+    "lethal_damage_pct_max_hp": 1.0,
+    "allow_iframe_or_shield_counterplay": true,
+    "bosses": [
+      {
+        "boss_id": "boss_giant_slime",
+        "stage": 1,
+        "mechanic_id": "slime_titan_slam",
+        "telegraph_sec": 1.5,
+        "counterplay_tags": ["sidestep_aoe", "dash_iframe", "interrupt_charge"],
+        "scope": "jam_30m"
+      },
+      {
+        "boss_id": "boss_arcane_warden",
+        "stage": 6,
+        "mechanic_id": "prismatic_obliteration_beam",
+        "telegraph_sec": 1.4,
+        "counterplay_tags": ["line_of_sight_pillar", "sidestep_cone", "mana_shield_absorb"],
+        "scope": "jam_30m"
+      },
+      {
+        "boss_id": "boss_vault_colossus",
+        "stage": 9,
+        "mechanic_id": "gilded_guillotine_cleave",
+        "telegraph_sec": 1.25,
+        "counterplay_tags": ["dash_behind", "shade_decoy_bait", "iron_guard_block"],
+        "scope": "jam_30m"
+      },
+      {
+        "boss_id": "boss_rival_trapmaster",
+        "stage": 10,
+        "mechanic_id": "back_hole_collapse",
+        "telegraph_sec": 1.2,
+        "counterplay_tags": ["safe_tile_read", "dash_iframe", "interrupt_lever"],
+        "scope": "jam_30m"
+      },
+      {
+        "boss_id": "boss_endless_rival_rematch",
+        "stage": 11,
+        "mechanic_id": "debt_collectors_verdict",
+        "telegraph_sec": 1.05,
+        "counterplay_tags": ["safe_tile_read", "dash_iframe", "shade_decoy_bait"],
+        "scope": "endless_reuse"
+      }
+    ],
+    "scope": "jam_30m"
+  },
+  "endless_scaling": {
+    "enemy_hp_mult_per_floor": 1.18,
+    "enemy_dmg_mult_per_floor": 1.12,
+    "post_lv30_stat_mult_per_level": 1.04,
+    "scope": "endless_reuse"
+  }
+}

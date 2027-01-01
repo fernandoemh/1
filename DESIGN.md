@@ -21,6 +21,7 @@
 4. Enchanting (src/shop/enchanter.gd): Binary merge 2 x (+N) + gold -> +(N+1) (capped at +3 in jam_30m, uncapped in endless_reuse).
 5. Crafting / Alchemy (src/shop/crafting.gd): recipes.csv-driven conversions into potions, food, and gear copies.
 4. Leveling & Skill System (Lv 1–30+)
+* Roster Cap (jam_30m): 4 playable heroes only — Mercenary Lion, Archer Rabbit, Mage Squirrel, and Thief Cat; remaining 8 heroes deferred to endless_reuse.
 * Mercenary (brooding giant-sword tank): Passive Heavy Stance -> Lv 10 Cleave -> Lv 20 Iron Guard -> Lv 30 Eclipse Breaker.
 * Archer (cute bow kiter): Passive Quick Step -> Lv 10 Piercing Shot -> Lv 20 Volley -> Lv 30 Starfall.
 * Mage (deadpan staff glass cannon): Passive Mana Flow -> Lv 10 Ice Shard -> Lv 20 Arcane Sigil -> Lv 30 EXPLOSION (screen-shake AoE + burn/shatter + post-cast mana drain/stagger).

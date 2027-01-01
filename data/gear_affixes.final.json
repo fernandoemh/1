@@ -1,0 +1,323 @@
+{
+  "schema_version": "1.0",
+  "scope_default": "jam_30m",
+  "_validation": {
+    "note": "Reconciled 4-stat combat contract shared with combat_balance.json and telegraph_cues.json; all entries carry jam_30m or endless_reuse scope tags.",
+    "companion_files": [
+      "res://data/combat_balance.json",
+      "res://data/telegraph_cues.json"
+    ],
+    "core_stats": ["atk", "matk", "armor", "magic_resist"],
+    "valid_scopes": ["jam_30m", "endless_reuse"]
+  },
+  "affix_rules": {
+    "total_affixes": 2,
+    "fixed_baseline_count": 1,
+    "random_pool_count": 1,
+    "prevent_duplicate_stat_with_baseline": true,
+    "enchant_tier_caps": {
+      "jam_30m": 3,
+      "endless_reuse": null
+    },
+    "scope": "jam_30m"
+  },
+  "attack_time": {
+    "warrior": 2.0,
+    "archer": 0.8,
+    "mage": 1.0,
+    "thief": 0.5
+  },
+  "slot_baselines": {
+    "weapon": {
+      "stat": "atk",
+      "magic_stat": "matk",
+      "label": "Weapon Attack (ATK / MATK)",
+      "base_min": 6,
+      "base_max": 18,
+      "unit": "flat",
+      "scope": "jam_30m"
+    },
+    "armor": {
+      "stat": "armor",
+      "label": "Armor",
+      "base_min": 5,
+      "base_max": 18,
+      "unit": "flat",
+      "scope": "jam_30m"
+    },
+    "helmet": {
+      "stat": "magic_resist",
+      "label": "Magic Resist",
+      "base_min": 4,
+      "base_max": 14,
+      "unit": "flat",
+      "scope": "jam_30m"
+    },
+    "greaves": {
+      "stat": "move_speed_pct",
+      "label": "Move Speed",
+      "base_min": 5,
+      "base_max": 15,
+      "unit": "pct",
+      "scope": "jam_30m"
+    },
+    "shield_offhand": {
+      "stat": "armor",
+      "secondary_stat": "magic_resist",
+      "label": "Guard (Armor / MR)",
+      "base_min": 4,
+      "base_max": 14,
+      "unit": "flat",
+      "scope": "jam_30m"
+    },
+    "garment": {
+      "stat": "magic_resist",
+      "secondary_stat": "haggle_bonus_pct",
+      "label": "Garment Ward & Charm",
+      "base_min": 4,
+      "base_max": 12,
+      "unit": "flat",
+      "scope": "jam_30m"
+    }
+  },
+  "accessory_baselines": {
+    "ring": {
+      "red": {
+        "color_hex": "#E04F5F",
+        "name": "Ruby Ring",
+        "stat": "atk",
+        "label": "ATK",
+        "base_min": 4,
+        "base_max": 12,
+        "unit": "flat",
+        "scope": "jam_30m"
+      },
+      "blue": {
+        "color_hex": "#4A90E2",
+        "name": "Sapphire Ring",
+        "stat": "matk",
+        "label": "MATK",
+        "base_min": 4,
+        "base_max": 12,
+        "unit": "flat",
+        "scope": "jam_30m"
+      },
+      "green": {
+        "color_hex": "#49B675",
+        "name": "Emerald Ring",
+        "stat": "attack_speed_pct",
+        "label": "Attack Speed",
+        "base_min": 6,
+        "base_max": 16,
+        "unit": "pct",
+        "scope": "jam_30m"
+      },
+      "gold": {
+        "color_hex": "#F2C94C",
+        "name": "Topaz Ring",
+        "stat": "gold_find_pct",
+        "label": "Gold Find",
+        "base_min": 10,
+        "base_max": 25,
+        "unit": "pct",
+        "scope": "jam_30m"
+      },
+      "violet": {
+        "color_hex": "#9B59B6",
+        "name": "Amethyst Ring",
+        "stat": "crit_chance_pct",
+        "label": "Crit Chance",
+        "base_min": 5,
+        "base_max": 14,
+        "unit": "pct",
+        "scope": "jam_30m"
+      }
+    },
+    "amulet": {
+      "red": {
+        "color_hex": "#E04F5F",
+        "name": "Crimson Amulet",
+        "stat": "max_hp",
+        "label": "Max HP",
+        "base_min": 15,
+        "base_max": 45,
+        "unit": "flat",
+        "scope": "jam_30m"
+      },
+      "blue": {
+        "color_hex": "#4A90E2",
+        "name": "Azure Amulet",
+        "stat": "magic_resist",
+        "label": "Magic Resist",
+        "base_min": 4,
+        "base_max": 12,
+        "unit": "flat",
+        "scope": "jam_30m"
+      },
+      "green": {
+        "color_hex": "#49B675",
+        "name": "Jade Amulet",
+        "stat": "armor",
+        "label": "Armor",
+        "base_min": 4,
+        "base_max": 12,
+        "unit": "flat",
+        "scope": "jam_30m"
+      },
+      "gold": {
+        "color_hex": "#F2C94C",
+        "name": "Amber Amulet",
+        "stat": "loot_luck_pct",
+        "label": "Loot Luck",
+        "base_min": 8,
+        "base_max": 20,
+        "unit": "pct",
+        "scope": "jam_30m"
+      },
+      "violet": {
+        "color_hex": "#9B59B6",
+        "name": "Obsidian Amulet",
+        "stat": "cooldown_reduction_pct",
+        "label": "Cooldown Reduction",
+        "base_min": 6,
+        "base_max": 15,
+        "unit": "pct",
+        "scope": "jam_30m"
+      }
+    }
+  },
+  "random_affix_pool": [
+    {
+      "id": "affix_might",
+      "stat": "atk",
+      "label": "Might (ATK)",
+      "min": 3,
+      "max": 10,
+      "unit": "flat",
+      "allowed_slots": ["weapon", "ring", "amulet", "garment"],
+      "weight": 12,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_arcane",
+      "stat": "matk",
+      "label": "Arcane (MATK)",
+      "min": 3,
+      "max": 10,
+      "unit": "flat",
+      "allowed_slots": ["weapon", "helmet", "amulet", "ring", "garment"],
+      "weight": 11,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_warding",
+      "stat": "armor",
+      "label": "Warding (Armor)",
+      "min": 2,
+      "max": 8,
+      "unit": "flat",
+      "allowed_slots": ["armor", "helmet", "shield_offhand", "garment", "amulet"],
+      "weight": 11,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_aegis",
+      "stat": "magic_resist",
+      "label": "Aegis (Magic Resist)",
+      "min": 2,
+      "max": 8,
+      "unit": "flat",
+      "allowed_slots": ["armor", "helmet", "shield_offhand", "garment", "amulet"],
+      "weight": 11,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_haste",
+      "stat": "attack_speed_pct",
+      "label": "Haste",
+      "min": 5,
+      "max": 15,
+      "unit": "pct",
+      "allowed_slots": ["weapon", "greaves", "ring"],
+      "weight": 10,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_precision",
+      "stat": "crit_chance_pct",
+      "label": "Precision",
+      "min": 4,
+      "max": 12,
+      "unit": "pct",
+      "allowed_slots": ["weapon", "helmet", "ring", "amulet"],
+      "weight": 10,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_vitality",
+      "stat": "max_hp",
+      "label": "Vitality",
+      "min": 12,
+      "max": 40,
+      "unit": "flat",
+      "allowed_slots": ["armor", "helmet", "greaves", "shield_offhand", "amulet"],
+      "weight": 10,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_swiftfoot",
+      "stat": "move_speed_pct",
+      "label": "Swiftfoot",
+      "min": 4,
+      "max": 12,
+      "unit": "pct",
+      "allowed_slots": ["greaves", "garment", "ring"],
+      "weight": 9,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_focus",
+      "stat": "cooldown_reduction_pct",
+      "label": "Focus",
+      "min": 5,
+      "max": 14,
+      "unit": "pct",
+      "allowed_slots": ["weapon", "helmet", "amulet", "ring"],
+      "weight": 9,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_fortune",
+      "stat": "gold_find_pct",
+      "label": "Fortune",
+      "min": 8,
+      "max": 22,
+      "unit": "pct",
+      "allowed_slots": ["garment", "ring", "amulet"],
+      "weight": 8,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_barter",
+      "stat": "haggle_bonus_pct",
+      "label": "Silver Tongue",
+      "min": 4,
+      "max": 12,
+      "unit": "pct",
+      "allowed_slots": ["garment", "ring", "amulet"],
+      "weight": 8,
+      "scope": "jam_30m"
+    },
+    {
+      "id": "affix_endless_leech",
+      "stat": "lifesteal_pct",
+      "label": "Abyssal Leech",
+      "min": 2,
+      "max": 6,
+      "unit": "pct",
+      "allowed_slots": ["weapon", "ring", "amulet"],
+      "weight": 5,
+      "scope": "endless_reuse"
+    }
+  ]
+}
