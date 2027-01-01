@@ -7,6 +7,7 @@ extends Node2D
 ## swaps require zero core refactoring.
 
 signal loot_picked_up(item_id: String)
+signal loot_node_reached(loot_node: Node2D, item_id: String)
 
 const DEFAULT_MASK_PATH := "res://assets/vfx/chameleon_lens_mask.png"
 const DEFAULT_SHADER_PATH := "res://src/vfx/chameleon_lens.gdshader"
@@ -26,6 +27,9 @@ const DEFAULT_SHADER_PATH := "res://src/vfx/chameleon_lens.gdshader"
 @export var follow_speed: float = 8.0
 @export var follow_bounds: Rect2 = Rect2()
 @export var bounds_margin: float = 20.0
+@export_range(32.0, 420.0, 4.0) var gremlin_aggro_radius: float = 220.0
+@export_range(60.0, 600.0, 10.0) var gremlin_speed: float = 310.0
+@export_range(8.0, 48.0, 2.0) var collect_radius: float = 22.0
 @export var sprite_scale: Vector2 = Vector2.ONE:
 	set(value):
 		sprite_scale = value
@@ -55,6 +59,8 @@ const DEFAULT_SHADER_PATH := "res://src/vfx/chameleon_lens.gdshader"
 var _back_buffer: BackBufferCopy
 var _lens_sprite: Sprite2D
 var _pickup_audio: AudioStreamPlayer2D
+var _loot_target: Node2D
+var _loot_target_item_id: String = ""
 
 
 func _ready() -> void:
@@ -67,6 +73,20 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_instance_valid(_loot_target):
+		var target_pos := _clamp_to_bounds(_loot_target.global_position)
+		global_position = _clamp_to_bounds(global_position.move_toward(target_pos, maxf(1.0, gremlin_speed) * delta))
+		if global_position.distance_to(_loot_target.global_position) <= collect_radius:
+			var reached_node := _loot_target
+			var reached_id := _loot_target_item_id
+			_loot_target = null
+			_loot_target_item_id = ""
+			trigger_loot_pickup(reached_id)
+			loot_node_reached.emit(reached_node, reached_id)
+		return
+
+	_loot_target = null
+	_loot_target_item_id = ""
 	if not is_instance_valid(follow_target):
 		return
 	var desired := _clamp_to_bounds(follow_target.global_position + follow_offset)
@@ -107,6 +127,52 @@ func trigger_loot_pickup(item_id: String = "") -> void:
 	if is_instance_valid(_pickup_audio):
 		_pickup_audio.play()
 	loot_picked_up.emit(item_id)
+
+
+func set_loot_target(target_node: Node2D, item_id: String = "") -> void:
+	_loot_target = target_node
+	_loot_target_item_id = item_id
+
+
+func clear_loot_target() -> void:
+	_loot_target = null
+	_loot_target_item_id = ""
+
+
+func is_chasing_loot() -> bool:
+	return is_instance_valid(_loot_target)
+
+
+## Selects the nearest eligible loot drop within gremlin_aggro_radius (checked against
+## pet or follow_target). Clears the target when none remain so the pet returns to leash.
+func update_loot_targets(drops: Array) -> void:
+	var anchor_pos := follow_target.global_position if is_instance_valid(follow_target) else global_position
+	var best_node: Node2D = null
+	var best_id := ""
+	var best_dist := INF
+
+	for entry in drops:
+		var node: Node2D = null
+		var item_id := ""
+		if entry is Dictionary:
+			node = entry.get("node") as Node2D
+			item_id = str(entry.get("item_id", ""))
+		elif entry is Node2D:
+			node = entry as Node2D
+		if not is_instance_valid(node):
+			continue
+
+		var pos := node.global_position
+		var dist_pet := pos.distance_to(global_position)
+		var dist_anchor := pos.distance_to(anchor_pos)
+		if dist_pet <= gremlin_aggro_radius or dist_anchor <= gremlin_aggro_radius:
+			if dist_pet < best_dist:
+				best_dist = dist_pet
+				best_node = node
+				best_id = item_id
+
+	_loot_target = best_node
+	_loot_target_item_id = best_id
 
 
 func get_lens_sprite() -> Sprite2D:

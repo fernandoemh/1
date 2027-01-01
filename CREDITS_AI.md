@@ -32,6 +32,11 @@ This document discloses all AI-assisted tools used during development for jam co
 | Batch 7 (2027-01-01) | `src/greybox/main.gd`, `CREDITS_AI.md` (1152x648 HUD/panel layout fixes & F9 quick demo reset) | `jam_30m` | Google Antigravity | Pending author review |
 | Batch 8 (2027-01-01) | `src/greybox/main.gd` (fixed misplaced F9 blocks & added F8 debug-events tick toggle) | `jam_30m` | Google Antigravity | Pending author review |
 | Batch 9 (2027-01-01) | `tools/check_csvs.py`, `CREDITS_AI.md` (lightweight CSV & scope-tag validator for `items`, `characters`, `events`, `deadlines`) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
+| Batches 10–12 (2027-01-01) | `src/vfx/chameleon_lens.gdshader`, `src/core/chameleon_pet_rig.gd`, `manifest.json`, `src/greybox/dungeon.gd`, `src/greybox/dungeon.tscn`, `src/greybox/main.gd` (chameleon lens shader/rig, dungeon greybox probe, grounded pet z-order, auto-pickup loot, Space attack & Q/E/R skill stubs) | `jam_30m` | Google Antigravity | Pending author review |
+| Batch 13 (2027-01-01) | `src/greybox/dungeon.gd`, `CREDITS_AI.md` (wandering swappable greybox cube monsters with HP, knockback/flash, loot cube drops & respawn cooldown) | `jam_30m` | Google Antigravity | Pending author review |
+| Batch 14 (2027-01-01) | `src/core/chameleon_pet_rig.gd`, `src/greybox/dungeon.gd`, `CREDITS_AI.md` (homing/magnet loot pull toward chameleon pet rig with arrival collection) | `jam_30m` | Google Antigravity | Pending author review |
+| Batch 15 (2027-01-01) | `src/core/chameleon_pet_rig.gd`, `src/greybox/dungeon.gd`, `CREDITS_AI.md` (switched loot collection to pet-gremlin homing toward stationary/bobbing drops with leash return) | `jam_30m` | Google Antigravity | Pending author review |
+| Batch 16 (2027-01-01) | `src/greybox/dungeon.gd`, `CREDITS_AI.md` (chameleon treasure-detection toast pool with single-target debounce and auto-clear/fade) | `jam_30m` | Google Antigravity | Pending author review |
 | _TBD_ | `assets/vfx/chameleon_lens_mask.png` | `jam_30m` | _TBD_ | _TBD_ |
 
 ## Compliance Notes

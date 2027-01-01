@@ -9,6 +9,7 @@ extends Node2D
 
 signal skill_triggered(slot_key: String, skill_id: String)
 signal loot_collected(item_id: String, gold_awarded: int)
+signal monster_defeated(monster_index: int, death_pos: Vector2)
 
 const SHOP_SCENE_PATH := "res://src/greybox/main.tscn"
 const VIEWPORT_SIZE := Vector2(1152.0, 648.0)
@@ -16,14 +17,18 @@ const ARENA_RECT := Rect2(120.0, 100.0, 912.0, 456.0)
 
 const MOVE_SPEED := 260.0
 const ADVENTURER_SIZE := Vector2(36.0, 36.0)
+const MONSTER_SIZE := Vector2(38.0, 38.0)
 const FLOOR_Z_INDEX := -2
 const PET_LENS_Z_INDEX := -1
+const MONSTER_Z_INDEX := 1
 const ADVENTURER_Z_INDEX := 2
 const HUD_Z_INDEX := 10
 const ATTACK_DURATION := 0.2
 const ATTACK_COOLDOWN := 0.26
 const STICK_LENGTH := 48.0
 const STICK_THICKNESS := 10.0
+const PET_TOAST_DURATION := 1.4
+const PET_TOAST_FADE_DURATION := 0.35
 
 @export var adventurer_texture: Texture2D:
 	set(value):
@@ -62,10 +67,25 @@ const STICK_THICKNESS := 10.0
 		pet_feet_offset = value
 		_update_pet_follow_offset()
 
-## Auto-pickup radius around the chameleon pet rig (and adventurer).
-@export_range(16.0, 180.0, 2.0) var loot_pickup_radius: float = 54.0
+## Pet-gremlin loot homing & pickup settings.
+@export_range(8.0, 48.0, 2.0) var loot_pickup_radius: float = 24.0
+@export_range(32.0, 420.0, 4.0) var gremlin_aggro_radius: float = 220.0
+@export_range(60.0, 600.0, 10.0) var gremlin_speed: float = 310.0
 @export var loot_gold_value: int = 15
 @export var loot_item_id: String = "mat_slime_gel"
+@export var pet_treasure_toasts: Array[String] = [
+	"Oh! Shiny!",
+	"Ooh, sparkle!",
+	"Mine? Mine!",
+	"*excited tippy-taps*",
+	"Glint spotted!",
+	"Ooooh, loot!",
+	"Treasure!!",
+	"*periscope eyes lock on*",
+	"Finders keepers!",
+	"My precious!",
+	"A fine addition to my collection.",
+]
 
 ## Swappable InputMap action hooks (fallback to Space / Q / E / R when not defined in project.godot).
 @export var attack_action: StringName = &"dungeon_attack"
@@ -73,17 +93,30 @@ const STICK_THICKNESS := 10.0
 @export var skill_e_action: StringName = &"dungeon_skill_e"
 @export var skill_r_action: StringName = &"dungeon_skill_r"
 
+## Swappable greybox monster configuration.
+@export var monster_scene_override: PackedScene
+@export var monster_texture_override: Texture2D
+@export_range(1, 4, 1) var monster_count: int = 2
+@export_range(1, 20, 1) var monster_max_hp: int = 3
+@export_range(10.0, 180.0, 2.0) var monster_speed: float = 52.0
+@export_range(0.0, 120.0, 2.0) var monster_knockback_distance: float = 34.0
+@export_range(0.5, 15.0, 0.5) var monster_respawn_cooldown: float = 3.0
+
 var facing_dir: Vector2 = Vector2.RIGHT
 var _trail_side: float = -1.0
 var attack_timer: float = 0.0
 var attack_cooldown_timer: float = 0.0
-var attack_hit_registered: bool = false
-var dummy_hits: int = 0
-var dummy_flash_timer: float = 0.0
+var _attack_hit_monsters: Dictionary = {}
+var monsters_defeated: int = 0
 var loot_gold: int = 0
 var loot_items: int = 0
+var _loot_bob_time: float = 0.0
+var _pet_toast_timer: float = 0.0
+var _last_toast_index: int = -1
+var _toasted_loot_target: Node2D
 var _last_hint_text: String = ""
 var _loot_drops: Array[Dictionary] = []
+var _monsters: Array[Dictionary] = []
 var _skill_slots: Dictionary = {}
 
 var _adventurer_node: Node2D
@@ -94,10 +127,8 @@ var _facing_pip: ColorRect
 var _attack_pivot: Node2D
 var _active_attack_node: Node2D
 var _chameleon_pet: ChameleonPetRig
+var _pet_toast_label: Label
 
-var _dummy_pos := Vector2(760.0, 328.0)
-var _dummy_size := Vector2(44.0, 44.0)
-var _dummy_rect: ColorRect
 var _hud_label: Label
 var _hint_label: Label
 
@@ -110,20 +141,18 @@ func _ready() -> void:
 	_rebuild_adventurer_visual()
 	_bind_attack_node()
 	_setup_chameleon_pet()
+	_spawn_monsters()
 	spawn_loot_drop(Vector2(540.0, 260.0))
-	spawn_loot_drop(Vector2(610.0, 410.0))
-	_refresh_hud("Move with WASD/Arrows. Press Space to punch, Q/E/R for skills, walk near loot to auto-pickup.")
+	_refresh_hud("WASD/Arrows: Move | Space: Stick punch cubes | Q/E/R: Skills | Walk near loot to auto-pickup.")
 
 
 func _process(delta: float) -> void:
 	_update_movement(delta)
 	_update_attack(delta)
+	_update_monsters(delta)
 	_update_skill_cooldowns(delta)
-	_update_loot_pickups()
-	if dummy_flash_timer > 0.0:
-		dummy_flash_timer = maxf(0.0, dummy_flash_timer - delta)
-		if _dummy_rect != null:
-			_dummy_rect.color = Color.WHITE if dummy_flash_timer > 0.0 else Color(0.7, 0.7, 0.7)
+	_update_loot_pickups(delta)
+	_update_pet_toast(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -173,31 +202,29 @@ func spawn_loot_drop(world_pos: Vector2, item_id: String = "", gold_value: int =
 	drop_root.position = clamped_pos
 	drop_root.z_index = 0
 
-	var diamond := Polygon2D.new()
-	diamond.color = Color.WHITE
-	diamond.polygon = PackedVector2Array([
-		Vector2(0.0, -8.0),
-		Vector2(8.0, 0.0),
-		Vector2(0.0, 8.0),
-		Vector2(-8.0, 0.0),
-	])
-	drop_root.add_child(diamond)
+	var visual_holder := Node2D.new()
+	visual_holder.name = "Visual"
+	drop_root.add_child(visual_holder)
 
-	var core := Polygon2D.new()
+	var cube := ColorRect.new()
+	cube.color = Color.WHITE
+	cube.position = Vector2(-7.0, -7.0)
+	cube.size = Vector2(14.0, 14.0)
+	visual_holder.add_child(cube)
+
+	var core := ColorRect.new()
 	core.color = Color.BLACK
-	core.polygon = PackedVector2Array([
-		Vector2(0.0, -3.0),
-		Vector2(3.0, 0.0),
-		Vector2(0.0, 3.0),
-		Vector2(-3.0, 0.0),
-	])
-	drop_root.add_child(core)
+	core.position = Vector2(-3.0, -3.0)
+	core.size = Vector2(6.0, 6.0)
+	visual_holder.add_child(core)
 
 	add_child(drop_root)
 	var resolved_id := item_id if not item_id.is_empty() else loot_item_id
 	var resolved_gold := gold_value if gold_value >= 0 else loot_gold_value
 	_loot_drops.append({
 		"node": drop_root,
+		"visual": visual_holder,
+		"bob_phase": randf() * TAU,
 		"item_id": resolved_id,
 		"gold": resolved_gold,
 	})
@@ -255,12 +282,12 @@ func _trigger_stick_attack() -> void:
 		return
 	attack_timer = ATTACK_DURATION
 	attack_cooldown_timer = ATTACK_COOLDOWN
-	attack_hit_registered = false
+	_attack_hit_monsters.clear()
 	_attack_pivot.rotation = facing_dir.angle()
 	if _active_attack_node != null:
 		_active_attack_node.visible = true
-	_check_stick_hit()
-	_refresh_hud("Stick poke! (%.2fs hitbox)" % ATTACK_DURATION)
+	if not _check_stick_hit():
+		_refresh_hud("Stick punch! (%.2fs hitbox)" % ATTACK_DURATION)
 
 
 func _update_attack(delta: float) -> void:
@@ -273,20 +300,182 @@ func _update_attack(delta: float) -> void:
 			_active_attack_node.visible = false
 
 
-func _check_stick_hit() -> void:
-	if attack_hit_registered:
-		return
-	var stick_tip := _adventurer_node.position + facing_dir * (ADVENTURER_SIZE.x * 0.5 + STICK_LENGTH * 0.6)
-	var dummy_bounds := Rect2(_dummy_pos - _dummy_size * 0.5, _dummy_size).grow(18.0)
-	if dummy_bounds.has_point(stick_tip):
-		attack_hit_registered = true
-		dummy_hits += 1
-		dummy_flash_timer = 0.14
-		var drop_offset := Vector2(randf_range(-56.0, 56.0), randf_range(-44.0, 44.0))
-		if drop_offset.length() < 28.0:
-			drop_offset = Vector2(-48.0, 28.0)
-		spawn_loot_drop(_dummy_pos + drop_offset)
-		_refresh_hud("Hit DUMMY (%d)! Loot dropped nearby." % dummy_hits)
+func _check_stick_hit() -> bool:
+	var hit_any := false
+	var stick_mid := _adventurer_node.position + facing_dir * (ADVENTURER_SIZE.x * 0.5 + STICK_LENGTH * 0.4)
+	var stick_tip := _adventurer_node.position + facing_dir * (ADVENTURER_SIZE.x * 0.5 + STICK_LENGTH * 0.85)
+	for i in range(_monsters.size()):
+		if _attack_hit_monsters.has(i):
+			continue
+		var m: Dictionary = _monsters[i]
+		if not bool(m.get("alive", false)):
+			continue
+		var m_node: Node2D = m["node"] as Node2D
+		var bounds := Rect2(m_node.position - MONSTER_SIZE * 0.5, MONSTER_SIZE).grow(12.0)
+		if bounds.has_point(stick_mid) or bounds.has_point(stick_tip):
+			_attack_hit_monsters[i] = true
+			hit_any = true
+			_damage_monster(i, 1, facing_dir)
+	return hit_any
+
+
+func _spawn_monsters() -> void:
+	for m in _monsters:
+		var node: Node2D = m.get("node") as Node2D
+		if is_instance_valid(node):
+			node.queue_free()
+	_monsters.clear()
+
+	var spawn_points := [
+		Vector2(740.0, 240.0),
+		Vector2(820.0, 416.0),
+		Vector2(660.0, 328.0),
+		Vector2(870.0, 280.0),
+	]
+	for i in range(clampi(monster_count, 1, spawn_points.size())):
+		var home: Vector2 = spawn_points[i]
+		var m_root := Node2D.new()
+		m_root.name = "CubeMonster_%d" % (i + 1)
+		m_root.position = home
+		m_root.z_index = MONSTER_Z_INDEX
+		add_child(m_root)
+
+		var visual_rect: ColorRect = null
+		if monster_scene_override != null:
+			var inst := monster_scene_override.instantiate()
+			if inst is Node2D:
+				m_root.add_child(inst)
+		elif monster_texture_override != null:
+			var spr := Sprite2D.new()
+			spr.texture = monster_texture_override
+			m_root.add_child(spr)
+		else:
+			visual_rect = ColorRect.new()
+			visual_rect.color = Color(0.68, 0.68, 0.68)
+			visual_rect.position = -MONSTER_SIZE * 0.5
+			visual_rect.size = MONSTER_SIZE
+			m_root.add_child(visual_rect)
+
+			var eye_l := ColorRect.new()
+			eye_l.color = Color.BLACK
+			eye_l.position = Vector2(-9.0, -7.0)
+			eye_l.size = Vector2(5.0, 5.0)
+			m_root.add_child(eye_l)
+
+			var eye_r := ColorRect.new()
+			eye_r.color = Color.BLACK
+			eye_r.position = Vector2(4.0, -7.0)
+			eye_r.size = Vector2(5.0, 5.0)
+			m_root.add_child(eye_r)
+
+		var hp_lbl := _make_label("CUBE %d/%d" % [monster_max_hp, monster_max_hp], Vector2(-46.0, MONSTER_SIZE.y * 0.5 + 3.0), Vector2(92.0, 20.0), 12)
+		hp_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		m_root.add_child(hp_lbl)
+
+		_monsters.append({
+			"node": m_root,
+			"visual": visual_rect,
+			"hp_label": hp_lbl,
+			"home_pos": home,
+			"hp": monster_max_hp,
+			"alive": true,
+			"wander_dir": _random_wander_dir(),
+			"wander_timer": randf_range(1.2, 2.4),
+			"flash_timer": 0.0,
+			"knockback_vel": Vector2.ZERO,
+			"respawn_timer": 0.0,
+		})
+
+
+func _random_wander_dir() -> Vector2:
+	var angle := randf() * TAU
+	return Vector2(cos(angle), sin(angle))
+
+
+func _damage_monster(index: int, amount: int, hit_dir: Vector2) -> void:
+	var m: Dictionary = _monsters[index]
+	var m_node: Node2D = m["node"] as Node2D
+	var hp_lbl: Label = m["hp_label"] as Label
+	var new_hp := maxi(0, int(m["hp"]) - amount)
+	m["hp"] = new_hp
+	m["flash_timer"] = 0.14
+	var kb_dir := hit_dir.normalized() if hit_dir.length() > 0.01 else Vector2.RIGHT
+	m["knockback_vel"] = kb_dir * (monster_knockback_distance / 0.12)
+
+	if new_hp <= 0:
+		var death_pos := m_node.position
+		m["alive"] = false
+		m["respawn_timer"] = monster_respawn_cooldown
+		m["knockback_vel"] = Vector2.ZERO
+		m_node.visible = false
+		monsters_defeated += 1
+		var drop_count := randi_range(1, 2)
+		for d in range(drop_count):
+			var jitter := Vector2.ZERO if drop_count == 1 else Vector2(-14.0 + float(d) * 28.0, randf_range(-10.0, 10.0))
+			spawn_loot_drop(death_pos + jitter)
+		monster_defeated.emit(index, death_pos)
+		_refresh_hud("Defeated CUBE %d! Dropped %d loot cube(s); respawns in %.1fs." % [index + 1, drop_count, monster_respawn_cooldown])
+	else:
+		hp_lbl.text = "CUBE %d/%d" % [new_hp, monster_max_hp]
+		_refresh_hud("Hit CUBE %d (%d/%d HP)!" % [index + 1, new_hp, monster_max_hp])
+
+
+func _update_monsters(delta: float) -> void:
+	var half := MONSTER_SIZE * 0.5
+	var min_x := ARENA_RECT.position.x + half.x + 8.0
+	var max_x := ARENA_RECT.end.x - half.x - 8.0
+	var min_y := ARENA_RECT.position.y + half.y + 8.0
+	var max_y := ARENA_RECT.end.y - half.y - 8.0
+
+	for m in _monsters:
+		var m_node: Node2D = m["node"] as Node2D
+		if not bool(m["alive"]):
+			var r_timer := float(m["respawn_timer"]) - delta
+			m["respawn_timer"] = r_timer
+			if r_timer <= 0.0:
+				m["alive"] = true
+				m["hp"] = monster_max_hp
+				m["flash_timer"] = 0.0
+				m["knockback_vel"] = Vector2.ZERO
+				m["wander_dir"] = _random_wander_dir()
+				m["wander_timer"] = randf_range(1.2, 2.4)
+				m_node.position = Vector2(
+					clampf((m["home_pos"] as Vector2).x, min_x, max_x),
+					clampf((m["home_pos"] as Vector2).y, min_y, max_y)
+				)
+				(m["hp_label"] as Label).text = "CUBE %d/%d" % [monster_max_hp, monster_max_hp]
+				var vis: ColorRect = m["visual"] as ColorRect
+				if vis != null:
+					vis.color = Color(0.68, 0.68, 0.68)
+				m_node.visible = true
+			continue
+
+		var flash := float(m["flash_timer"])
+		if flash > 0.0:
+			flash = maxf(0.0, flash - delta)
+			m["flash_timer"] = flash
+		var vis_rect: ColorRect = m["visual"] as ColorRect
+		if vis_rect != null:
+			vis_rect.color = Color.WHITE if flash > 0.0 else Color(0.68, 0.68, 0.68)
+
+		var w_timer := float(m["wander_timer"]) - delta
+		var w_dir: Vector2 = m["wander_dir"] as Vector2
+		if w_timer <= 0.0:
+			w_dir = _random_wander_dir()
+			m["wander_dir"] = w_dir
+			w_timer = randf_range(1.4, 2.6)
+		m["wander_timer"] = w_timer
+
+		var kb: Vector2 = m["knockback_vel"] as Vector2
+		var next_pos := m_node.position + (w_dir * monster_speed + kb) * delta
+		if next_pos.x <= min_x or next_pos.x >= max_x:
+			w_dir.x = -w_dir.x
+			m["wander_dir"] = w_dir
+		if next_pos.y <= min_y or next_pos.y >= max_y:
+			w_dir.y = -w_dir.y
+			m["wander_dir"] = w_dir
+		m_node.position = Vector2(clampf(next_pos.x, min_x, max_x), clampf(next_pos.y, min_y, max_y))
+		m["knockback_vel"] = kb.move_toward(Vector2.ZERO, (monster_knockback_distance / 0.12) * 8.0 * delta)
 
 
 func _init_skill_slots() -> void:
@@ -355,29 +544,110 @@ func _update_skill_cooldowns(delta: float) -> void:
 		_refresh_hud(_last_hint_text)
 
 
-func _update_loot_pickups() -> void:
+func _update_loot_pickups(delta: float) -> void:
+	_loot_bob_time += delta
+	var has_pet := is_instance_valid(_chameleon_pet)
 	if _loot_drops.is_empty():
+		_toasted_loot_target = null
+		if has_pet:
+			_chameleon_pet.clear_loot_target()
 		return
-	var pet_pos := _chameleon_pet.global_position if is_instance_valid(_chameleon_pet) else _adventurer_node.global_position
+
 	var adv_pos := _adventurer_node.global_position
+	var pet_pos := _chameleon_pet.global_position if has_pet else adv_pos
+	var anchor_pos := _feet_anchor.global_position if is_instance_valid(_feet_anchor) else adv_pos
+	var nearest_aggro_drop: Node2D = null
+	var nearest_dist := INF
+
 	for i in range(_loot_drops.size() - 1, -1, -1):
 		var drop: Dictionary = _loot_drops[i]
 		var drop_node: Node2D = drop.get("node") as Node2D
 		if not is_instance_valid(drop_node):
 			_loot_drops.remove_at(i)
 			continue
-		var d_pos := drop_node.global_position
-		if d_pos.distance_to(pet_pos) <= loot_pickup_radius or d_pos.distance_to(adv_pos) <= loot_pickup_radius:
-			var item_id := str(drop.get("item_id", loot_item_id))
-			var gold_amt := int(drop.get("gold", loot_gold_value))
-			loot_items += 1
-			loot_gold += gold_amt
-			if is_instance_valid(_chameleon_pet):
-				_chameleon_pet.trigger_loot_pickup(item_id)
-			loot_collected.emit(item_id, gold_amt)
-			drop_node.queue_free()
-			_loot_drops.remove_at(i)
-			_refresh_hud("Auto-picked %s (+%dg)! Loot: %d | Gold: %dg" % [item_id, gold_amt, loot_items, loot_gold])
+
+		var vis: Node2D = drop.get("visual") as Node2D
+		if is_instance_valid(vis):
+			vis.position.y = sin(_loot_bob_time * 4.5 + float(drop.get("bob_phase", 0.0))) * 2.5
+
+		if not has_pet and drop_node.global_position.distance_to(adv_pos) <= loot_pickup_radius:
+			_collect_loot_drop_at(i)
+			continue
+
+		if has_pet:
+			var d_pos := drop_node.global_position
+			var dist_pet := d_pos.distance_to(pet_pos)
+			var dist_anchor := d_pos.distance_to(anchor_pos)
+			if dist_pet <= gremlin_aggro_radius or dist_anchor <= gremlin_aggro_radius:
+				if dist_pet < nearest_dist:
+					nearest_dist = dist_pet
+					nearest_aggro_drop = drop_node
+
+	if has_pet:
+		_chameleon_pet.update_loot_targets(_loot_drops)
+		if nearest_aggro_drop == null:
+			_toasted_loot_target = null
+		elif nearest_aggro_drop != _toasted_loot_target:
+			_toasted_loot_target = nearest_aggro_drop
+			_show_pet_treasure_toast()
+
+
+func _show_pet_treasure_toast() -> void:
+	if _pet_toast_label == null or pet_treasure_toasts.is_empty():
+		return
+	var idx := randi() % pet_treasure_toasts.size()
+	if pet_treasure_toasts.size() > 1 and idx == _last_toast_index:
+		idx = (idx + 1) % pet_treasure_toasts.size()
+	_last_toast_index = idx
+	_pet_toast_label.text = pet_treasure_toasts[idx]
+	_pet_toast_label.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	_pet_toast_label.visible = true
+	_pet_toast_timer = PET_TOAST_DURATION
+	_position_pet_toast()
+
+
+func _update_pet_toast(delta: float) -> void:
+	if _pet_toast_label == null or _pet_toast_timer <= 0.0:
+		return
+	_pet_toast_timer = maxf(0.0, _pet_toast_timer - delta)
+	_position_pet_toast()
+	if _pet_toast_timer <= 0.0:
+		_pet_toast_label.text = ""
+		_pet_toast_label.visible = false
+	elif _pet_toast_timer < PET_TOAST_FADE_DURATION:
+		_pet_toast_label.modulate.a = clampf(_pet_toast_timer / PET_TOAST_FADE_DURATION, 0.0, 1.0)
+
+
+func _position_pet_toast() -> void:
+	if _pet_toast_label == null or not is_instance_valid(_chameleon_pet):
+		return
+	var toast_w := _pet_toast_label.size.x
+	var x := clampf(_chameleon_pet.global_position.x - toast_w * 0.5, ARENA_RECT.position.x + 8.0, ARENA_RECT.end.x - toast_w - 8.0)
+	var y := clampf(_chameleon_pet.global_position.y - 44.0, ARENA_RECT.position.y + 8.0, ARENA_RECT.end.y - 30.0)
+	_pet_toast_label.position = Vector2(x, y)
+
+
+func _on_pet_loot_reached(drop_node: Node2D, _item_id: String) -> void:
+	for i in range(_loot_drops.size() - 1, -1, -1):
+		if _loot_drops[i].get("node") == drop_node:
+			_collect_loot_drop_at(i)
+			break
+	if is_instance_valid(_chameleon_pet):
+		_chameleon_pet.update_loot_targets(_loot_drops)
+
+
+func _collect_loot_drop_at(index: int) -> void:
+	var drop: Dictionary = _loot_drops[index]
+	var drop_node: Node2D = drop.get("node") as Node2D
+	var item_id := str(drop.get("item_id", loot_item_id))
+	var gold_amt := int(drop.get("gold", loot_gold_value))
+	loot_items += 1
+	loot_gold += gold_amt
+	loot_collected.emit(item_id, gold_amt)
+	if is_instance_valid(drop_node):
+		drop_node.queue_free()
+	_loot_drops.remove_at(index)
+	_refresh_hud("Pet grabbed %s (+%dg)! Loot: %d | Gold: %dg" % [item_id, gold_amt, loot_items, loot_gold])
 
 
 func _format_skill_state(slot_key: String) -> String:
@@ -394,8 +664,12 @@ func _setup_chameleon_pet() -> void:
 	if pet_lens_material_override != null:
 		_chameleon_pet.lens_material = pet_lens_material_override
 	_chameleon_pet.force_fallback = pet_force_fallback
+	_chameleon_pet.gremlin_aggro_radius = gremlin_aggro_radius
+	_chameleon_pet.gremlin_speed = gremlin_speed
+	_chameleon_pet.collect_radius = loot_pickup_radius
 	_chameleon_pet.set_follow_target(_feet_anchor, _get_grounded_pet_offset())
 	_chameleon_pet.set_follow_bounds(ARENA_RECT, 22.0)
+	_chameleon_pet.loot_node_reached.connect(_on_pet_loot_reached)
 	add_child(_chameleon_pet)
 
 
@@ -493,10 +767,10 @@ func _bind_attack_node() -> void:
 func _refresh_hud(hint_text: String) -> void:
 	_last_hint_text = hint_text
 	var pet_mode := "FALLBACK" if (_chameleon_pet != null and _chameleon_pet.is_using_fallback()) else "REFRACT"
-	_hud_label.text = "DUNGEON  |  GOLD: %d  |  LOOT: %d  |  HITS: %d  |  Q:%s E:%s R:%s  |  LENS: %s" % [
+	_hud_label.text = "DUNGEON  |  GOLD: %d  |  LOOT: %d  |  KILLS: %d  |  Q:%s E:%s R:%s  |  LENS: %s" % [
 		loot_gold,
 		loot_items,
-		dummy_hits,
+		monsters_defeated,
 		_format_skill_state("Q"),
 		_format_skill_state("E"),
 		_format_skill_state("R"),
@@ -543,17 +817,6 @@ func _build_scene() -> void:
 		hline.z_index = FLOOR_Z_INDEX
 		add_child(hline)
 
-	# Minimal target dummy block for stick poke feedback
-	_dummy_rect = ColorRect.new()
-	_dummy_rect.color = Color(0.7, 0.7, 0.7)
-	_dummy_rect.position = _dummy_pos - _dummy_size * 0.5
-	_dummy_rect.size = _dummy_size
-	add_child(_dummy_rect)
-
-	var dummy_lbl := _make_label("DUMMY", Vector2(_dummy_pos.x - 40.0, _dummy_pos.y + 28.0), Vector2(80.0, 20.0), 13)
-	dummy_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(dummy_lbl)
-
 	# Adventurer root (always renders above chameleon lens pet) + swappable visual & feet anchor
 	_adventurer_node = Node2D.new()
 	_adventurer_node.name = "Adventurer"
@@ -583,6 +846,13 @@ func _build_scene() -> void:
 	_adventurer_node.add_child(_adv_tag_label)
 
 	_update_facing_visuals()
+
+	# Floating chameleon treasure-detection toast
+	_pet_toast_label = _make_label("", Vector2.ZERO, Vector2(280.0, 26.0), 13)
+	_pet_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pet_toast_label.z_index = HUD_Z_INDEX
+	_pet_toast_label.visible = false
+	add_child(_pet_toast_label)
 
 	# Top HUD & Bottom Hint
 	_hud_label = _make_label("", Vector2(24.0, 26.0), Vector2(1104.0, 48.0), 18)
