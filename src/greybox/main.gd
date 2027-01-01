@@ -6,10 +6,11 @@ extends Node2D
 ## - Interact: Space or E (near Stock Crate to pick up 1 block; near Shelf to place 1 block)
 ## - Haggle: 1/2/3 or Up/Down to pick 100%/115%/130% offer; Space or E to pitch
 ## - Cycle Item: Q or Tab (when hand is empty)
-## - Day End: R (advance to Day + 1 if quota met, or restart Day 1 if quota missed)
+## - Day End: R (advance to Day + 1 if quota met, or restart Day 1 if quota missed) | D (enter Dungeon)
 ## - Quick Demo Reset: F9 (resets to Day 1 cleanly from any state)
 ## - Debug Events Toggle: F8 (off by default; pulls 1 row from data/events.csv per tick)
 
+const DUNGEON_SCENE_PATH := "res://src/greybox/dungeon.tscn"
 const VIEWPORT_SIZE := Vector2(1152.0, 648.0)
 const ROOM_RECT := Rect2(120.0, 100.0, 912.0, 456.0)
 
@@ -136,6 +137,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_start_next_day()
 			else:
 				_restart_from_day_one()
+		elif key_event.keycode == KEY_D or key_event.physical_keycode == KEY_D:
+			get_viewport().set_input_as_handled()
+			get_tree().change_scene_to_file(DUNGEON_SCENE_PATH)
 		return
 
 	if haggle_active:
@@ -362,7 +366,7 @@ func _complete_customer_purchase(paid: int, offer_pct: int, quote: Dictionary) -
 		day_quota_met = gold >= day_quota
 		_day_end_panel.visible = true
 		var quota_status := "QUOTA MET" if day_quota_met else "QUOTA MISSED"
-		var next_prompt := "Press [R] to start Day %d" % (day + 1) if day_quota_met else "Press [R] to restart Day 1"
+		var next_prompt := "[R] Start Day %d  |  [D] Dungeon" % (day + 1) if day_quota_met else "[R] Restart Day 1  |  [D] Dungeon"
 		_day_end_label.text = "DAY %d COMPLETE (%d/%d TICKS)\nGold: %d  |  Quota: %d (%s)\nShelf: %d/%d\n%s" % [
 			day,
 			tick,

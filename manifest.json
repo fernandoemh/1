@@ -20,6 +20,11 @@
   },
   "itch_limits": { "max_compressed_mib": 512, "max_unpacked_gib": 2, "max_entries": 10000 },
   "assets": {
-    "chameleon_lens_mask": { "path": "assets/vfx/chameleon_lens_mask.png", "scope": "jam_30m" }
+    "chameleon_lens_mask": {
+      "path": "assets/vfx/chameleon_lens_mask.png",
+      "scope": "jam_30m",
+      "role": "loot_pickup_pet",
+      "replaceable": true
+    }
   }
 }
