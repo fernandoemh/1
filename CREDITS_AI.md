@@ -27,6 +27,9 @@ This document discloses all AI-assisted tools used during development for jam co
 | --- | --- | --- | --- | --- |
 | Batch 1 (2027-01-01) | `.gitignore`, `data/*.csv`, `src/core/csv_registry.gd`, `CREDITS_AI.md` | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | Batches 2–4 (2027-01-01) | `project.godot`, `src/greybox/main.gd`, `src/greybox/main.tscn`, `src/core/csv_registry.gd`, `data/deadlines.csv` (greybox shop loop & CSV economy/quota/item cycling wiring) | `jam_30m` | Google Antigravity | Pending author review |
+| Batch 5 (2027-01-01) | `data/characters.csv`, `data/characters.csv.import`, `src/core/csv_registry.gd`, `src/greybox/main.gd` (customer archetypes & preferred-tag sale multiplier) | `jam_30m` | Google Antigravity | Pending author review |
+| Batch 6 (2027-01-01) | `data/haggle_rules.csv.import`, `data/characters.csv`, `data/events.csv`, `data/events.csv.import`, `src/core/csv_registry.gd`, `src/greybox/main.gd` (haggle pitch flow, character identity fields, events stub & extension hooks) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
+| Batch 7 (2027-01-01) | `src/greybox/main.gd`, `CREDITS_AI.md` (1152x648 HUD/panel layout fixes & F9 quick demo reset) | `jam_30m` | Google Antigravity | Pending author review |
 | _TBD_ | `assets/vfx/chameleon_lens_mask.png` | `jam_30m` | _TBD_ | _TBD_ |
 
 ## Compliance Notes

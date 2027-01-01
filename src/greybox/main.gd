@@ -7,6 +7,7 @@ extends Node2D
 ## - Haggle: 1/2/3 or Up/Down to pick 100%/115%/130% offer; Space or E to pitch
 ## - Cycle Item: Q or Tab (when hand is empty)
 ## - Day End: R (advance to Day + 1 if quota met, or restart Day 1 if quota missed)
+## - Quick Demo Reset: F9 (resets to Day 1 cleanly from any state)
 
 const VIEWPORT_SIZE := Vector2(1152.0, 648.0)
 const ROOM_RECT := Rect2(120.0, 100.0, 912.0, 456.0)
@@ -112,6 +113,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var key_event := event as InputEventKey
 	if not key_event.pressed or key_event.echo:
+		return
+
+	if key_event.keycode == KEY_F9 or key_event.physical_keycode == KEY_F9:
+		get_viewport().set_input_as_handled()
+		_restart_from_day_one("Demo reset [F9]: Day 1 restored.")
 		return
 
 	if day_ended:
@@ -316,14 +322,14 @@ func _refresh_haggle_ui(feedback: String = "") -> void:
 		var preview := _compute_pitched_price(pct, haggle_quote)
 		var marker := ">" if i == haggle_offer_index else " "
 		options_parts.append("%s[%d] %d%% (%dg)" % [marker, i + 1, pct, preview])
-	var note_line := "  |  %s" % feedback if not feedback.is_empty() else ""
-	_haggle_label.text = "HAGGLE: %s (%s)  |  %s  |  Patience: %d%s\n%s\nUp/Down or 1-3: Select   |   Space/E: Pitch" % [
+	var footer_line := "%s  |  1-3 / Up-Down: Select  |  Space/E: Pitch" % feedback if not feedback.is_empty() else "1-3 / Up-Down: Select  |  Space/E: Pitch"
+	_haggle_label.text = "HAGGLE: %s (%s)  |  %s  |  Patience: %d\n%s\n%s" % [
 		buyer_name,
 		buyer_arch,
 		match_str,
 		haggle_patience,
-		note_line,
 		"   ".join(options_parts),
+		footer_line,
 	]
 
 
@@ -494,7 +500,7 @@ func _start_next_day() -> void:
 	_refresh_hud("Day %d started! Restock the SHELF from the CRATE." % day)
 
 
-func _restart_from_day_one() -> void:
+func _restart_from_day_one(reason_text: String = "Restarted Day 1! Gold, tick, and shelf reset.") -> void:
 	day = 1
 	gold = 0
 	tick = 0
@@ -505,6 +511,8 @@ func _restart_from_day_one() -> void:
 	_end_haggle()
 	active_item_index = 0
 	_apply_economy_for_day(day)
+	if _player_node != null:
+		_player_node.position = Vector2(400.0, 328.0)
 	_day_end_panel.visible = false
 	_customer_node.visible = false
 	customer_carrying = false
@@ -512,7 +520,7 @@ func _restart_from_day_one() -> void:
 	customer_state = CustomerState.IDLE_OUTSIDE
 	customer_timer = CUSTOMER_SPAWN_DELAY
 	_refresh_visuals()
-	_refresh_hud("Restarted Day 1! Gold, tick, and shelf reset.")
+	_refresh_hud(reason_text)
 
 
 func _build_cycleable_items() -> void:
@@ -597,7 +605,7 @@ func _refresh_hud(hint_text: String) -> void:
 		TICKS_PER_DAY,
 	]
 	var carry_state := active_item_name if carrying_block else "empty"
-	_hint_label.text = "%s  [Hand: %s | Space/E: Interact | Q/Tab: Cycle Item]" % [hint_text, carry_state]
+	_hint_label.text = "%s  [Hand: %s | Space/E: Interact | Q/Tab: Cycle | F9: Reset]" % [hint_text, carry_state]
 
 
 func _build_scene() -> void:
@@ -662,7 +670,7 @@ func _build_scene() -> void:
 	door_strip.size = Vector2(8.0, 84.0)
 	add_child(door_strip)
 
-	var door_label := _make_label("DOOR", Vector2(ROOM_RECT.end.x - 56.0, DOOR_POS.y + 48.0), Vector2(60.0, 24.0), 14)
+	var door_label := _make_label("DOOR", Vector2(ROOM_RECT.end.x - 78.0, DOOR_POS.y + 48.0), Vector2(68.0, 24.0), 14)
 	door_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(door_label)
 
@@ -737,51 +745,59 @@ func _build_scene() -> void:
 	_customer_node.add_child(_customer_status_label)
 
 	# Top HUD Label
-	_hud_label = _make_label("", Vector2(46.0, 36.0), Vector2(1060.0, 40.0), 19)
+	_hud_label = _make_label("", Vector2(24.0, 26.0), Vector2(1104.0, 48.0), 18)
 	_hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hud_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_hud_label)
 
 	# Bottom Hint Label
-	_hint_label = _make_label("", Vector2(46.0, 574.0), Vector2(1060.0, 36.0), 15)
+	_hint_label = _make_label("", Vector2(24.0, 566.0), Vector2(1104.0, 56.0), 14)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_hint_label)
 
 	# Haggle Pitch Panel
 	_haggle_panel = ColorRect.new()
 	_haggle_panel.color = Color.WHITE
-	_haggle_panel.position = Vector2(216.0, 114.0)
-	_haggle_panel.size = Vector2(720.0, 108.0)
+	_haggle_panel.position = Vector2(196.0, 108.0)
+	_haggle_panel.size = Vector2(760.0, 118.0)
+	_haggle_panel.z_index = 15
 	_haggle_panel.visible = false
 	add_child(_haggle_panel)
 
 	var haggle_inner := ColorRect.new()
 	haggle_inner.color = Color.BLACK
 	haggle_inner.position = Vector2(2.0, 2.0)
-	haggle_inner.size = Vector2(716.0, 104.0)
+	haggle_inner.size = Vector2(756.0, 114.0)
 	_haggle_panel.add_child(haggle_inner)
 
-	_haggle_label = _make_label("", Vector2(12.0, 8.0), Vector2(692.0, 88.0), 15)
+	_haggle_label = _make_label("", Vector2(14.0, 8.0), Vector2(728.0, 98.0), 14)
 	_haggle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_haggle_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_haggle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	haggle_inner.add_child(_haggle_label)
 
-	# Day-End Prompt Overlay
+	# Day-End Prompt Overlay (positioned above SHELF to avoid overlap)
 	_day_end_panel = ColorRect.new()
 	_day_end_panel.color = Color.WHITE
-	_day_end_panel.position = Vector2(336.0, 224.0)
-	_day_end_panel.size = Vector2(480.0, 180.0)
+	_day_end_panel.position = Vector2(316.0, 108.0)
+	_day_end_panel.size = Vector2(520.0, 148.0)
+	_day_end_panel.z_index = 20
 	_day_end_panel.visible = false
 	add_child(_day_end_panel)
 
 	var day_end_inner := ColorRect.new()
 	day_end_inner.color = Color.BLACK
 	day_end_inner.position = Vector2(3.0, 3.0)
-	day_end_inner.size = Vector2(474.0, 174.0)
+	day_end_inner.size = Vector2(514.0, 142.0)
 	_day_end_panel.add_child(day_end_inner)
 
-	_day_end_label = _make_label("", Vector2(16.0, 16.0), Vector2(442.0, 142.0), 20)
+	_day_end_label = _make_label("", Vector2(16.0, 10.0), Vector2(482.0, 122.0), 18)
 	_day_end_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_day_end_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_day_end_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	day_end_inner.add_child(_day_end_label)
 
 
