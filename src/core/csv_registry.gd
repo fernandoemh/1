@@ -36,8 +36,10 @@ const REQUIRED_COLUMNS := {
 	"deadlines": [
 		"id",
 		"week",
+		"day",
 		"due_day",
 		"due_tick",
+		"quota",
 		"gold_due",
 		"scaling_mult",
 		"fail_ending_id",
@@ -70,7 +72,7 @@ const REQUIRED_COLUMNS := {
 const NON_EMPTY_COLUMNS := {
 	"items": ["id", "name", "category", "rarity", "base_price", "scope"],
 	"haggle_rules": ["id", "archetype", "base_offer_pct", "max_offer_pct", "max_patience", "scope"],
-	"deadlines": ["id", "week", "due_day", "due_tick", "gold_due", "scaling_mult", "scope"],
+	"deadlines": ["id", "week", "day", "due_day", "due_tick", "quota", "gold_due", "scaling_mult", "scope"],
 	"skills": ["id", "unit_id", "name", "skill_type", "unlock_level", "scope"],
 	"recipes": ["id", "output_item_id", "output_qty", "ingredients", "gold_cost", "category", "scope"],
 }
@@ -78,6 +80,91 @@ const NON_EMPTY_COLUMNS := {
 var _tables: Dictionary = {}
 var _rows_by_id: Dictionary = {}
 var _last_errors: PackedStringArray = PackedStringArray()
+
+
+static func load_items(path: String = "res://data/items.csv") -> Dictionary:
+	var fallback := {
+		"default_block": {
+			"id": "default_block",
+			"name": "Block",
+			"base_price": 10,
+			"scope": "jam_30m",
+		}
+	}
+	var rows := _read_csv_dicts(path)
+	if rows.is_empty():
+		return fallback
+
+	var items: Dictionary = {}
+	for row in rows:
+		var item_id := str(row.get("id", "")).strip_edges()
+		if item_id.is_empty():
+			continue
+		var price_str := str(row.get("base_price", "")).strip_edges()
+		var parsed_price := int(price_str) if price_str.is_valid_int() else 10
+		var entry := row.duplicate()
+		entry["id"] = item_id
+		entry["name"] = str(row.get("name", item_id)).strip_edges()
+		entry["base_price"] = parsed_price
+		items[item_id] = entry
+
+	return items if not items.is_empty() else fallback
+
+
+static func load_deadlines(path: String = "res://data/deadlines.csv") -> Dictionary:
+	var fallback := {1: 50}
+	var rows := _read_csv_dicts(path)
+	if rows.is_empty():
+		return fallback
+
+	var deadlines: Dictionary = {}
+	for row in rows:
+		var day_str := str(row.get("day", row.get("due_day", ""))).strip_edges()
+		var quota_str := str(row.get("quota", row.get("gold_due", ""))).strip_edges()
+		if not day_str.is_valid_int() or not quota_str.is_valid_int():
+			continue
+		var d := int(day_str)
+		var q := int(quota_str)
+		if d > 0:
+			deadlines[d] = q
+
+	return deadlines if not deadlines.is_empty() else fallback
+
+
+static func _read_csv_dicts(path: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return out
+
+	var headers := PackedStringArray()
+	while not file.eof_reached():
+		var line := file.get_csv_line()
+		var blank := true
+		for cell in line:
+			if not cell.strip_edges().is_empty():
+				blank = false
+				break
+		if blank:
+			continue
+
+		if headers.is_empty():
+			for i in range(line.size()):
+				var col := line[i].strip_edges()
+				if i == 0:
+					col = col.trim_prefix("\ufeff")
+				headers.append(col)
+			continue
+
+		var record: Dictionary = {}
+		var count := mini(headers.size(), line.size())
+		for i in range(count):
+			if not headers[i].is_empty():
+				record[headers[i]] = line[i].strip_edges()
+		out.append(record)
+
+	file.close()
+	return out
 
 
 func load_all(data_dir: String = DEFAULT_DATA_DIR) -> Dictionary:

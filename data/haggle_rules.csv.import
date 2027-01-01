@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cihivaw5heyom"
+
+[deps]
+
+files=["res://data/haggle_rules.archetype.translation", "res://data/haggle_rules.preferred.translation", "res://data/haggle_rules.ignored.translation", "res://data/haggle_rules.base.translation", "res://data/haggle_rules.max.translation", "res://data/haggle_rules.max.translation", "res://data/haggle_rules.patience.translation", "res://data/haggle_rules.rarity.translation", "res://data/haggle_rules.scope.translation"]
+
+source_file="res://data/haggle_rules.csv"
+dest_files=["res://data/haggle_rules.archetype.translation", "res://data/haggle_rules.preferred.translation", "res://data/haggle_rules.ignored.translation", "res://data/haggle_rules.base.translation", "res://data/haggle_rules.max.translation", "res://data/haggle_rules.max.translation", "res://data/haggle_rules.patience.translation", "res://data/haggle_rules.rarity.translation", "res://data/haggle_rules.scope.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

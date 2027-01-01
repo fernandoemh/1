@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cnegj6yrcxm6b"
+
+[deps]
+
+files=["res://data/skills.unit.translation", "res://data/skills.name.translation", "res://data/skills.skill.translation", "res://data/skills.unlock.translation", "res://data/skills.mana.translation", "res://data/skills.cooldown.translation", "res://data/skills.effect.translation", "res://data/skills.scope.translation"]
+
+source_file="res://data/skills.csv"
+dest_files=["res://data/skills.unit.translation", "res://data/skills.name.translation", "res://data/skills.skill.translation", "res://data/skills.unlock.translation", "res://data/skills.mana.translation", "res://data/skills.cooldown.translation", "res://data/skills.effect.translation", "res://data/skills.scope.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
