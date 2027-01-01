@@ -8,6 +8,7 @@ extends Node2D
 ## - Cycle Item: Q or Tab (when hand is empty)
 ## - Day End: R (advance to Day + 1 if quota met, or restart Day 1 if quota missed)
 ## - Quick Demo Reset: F9 (resets to Day 1 cleanly from any state)
+## - Debug Events Toggle: F8 (off by default; pulls 1 row from data/events.csv per tick)
 
 const VIEWPORT_SIZE := Vector2(1152.0, 648.0)
 const ROOM_RECT := Rect2(120.0, 100.0, 912.0, 456.0)
@@ -62,6 +63,10 @@ var haggle_active: bool = false
 var haggle_offer_index: int = 0
 var haggle_patience: int = 3
 var haggle_quote: Dictionary = {}
+
+var debug_events_enabled: bool = false
+var active_event: Dictionary = {}
+var _debug_event_index: int = -1
 
 var customer_state: CustomerState = CustomerState.IDLE_OUTSIDE
 var customer_timer: float = 0.5
@@ -118,6 +123,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key_event.keycode == KEY_F9 or key_event.physical_keycode == KEY_F9:
 		get_viewport().set_input_as_handled()
 		_restart_from_day_one("Demo reset [F9]: Day 1 restored.")
+		return
+
+	if key_event.keycode == KEY_F8 or key_event.physical_keycode == KEY_F8:
+		get_viewport().set_input_as_handled()
+		_toggle_debug_events()
 		return
 
 	if day_ended:
@@ -342,6 +352,8 @@ func _complete_customer_purchase(paid: int, offer_pct: int, quote: Dictionary) -
 	shelf_count -= 1
 	gold += paid
 	tick += 1
+	if debug_events_enabled:
+		_advance_debug_event_on_tick()
 	customer_carrying = true
 	_customer_carry_block.visible = true
 
@@ -427,11 +439,45 @@ func _get_character_trait_modifiers(_customer: Dictionary) -> Dictionary:
 
 ## Extension point: plug in active random event modifiers from data/events.csv here.
 func _get_active_event_modifiers() -> Dictionary:
+	if not debug_events_enabled or active_event.is_empty():
+		return {
+			"event_id": "",
+			"name": "",
+			"price_mult": 1.0,
+			"patience_delta": 0,
+		}
 	return {
-		"event_id": "",
-		"price_mult": 1.0,
-		"patience_delta": 0,
+		"event_id": str(active_event.get("id", "")),
+		"name": str(active_event.get("name", "")),
+		"price_mult": float(active_event.get("price_mult", 1.0)),
+		"patience_delta": int(active_event.get("patience_delta", 0)),
 	}
+
+
+func _toggle_debug_events() -> void:
+	debug_events_enabled = not debug_events_enabled
+	if not debug_events_enabled:
+		active_event = {}
+		_debug_event_index = -1
+		if haggle_active:
+			_refresh_haggle_ui()
+		_refresh_hud("Debug Events [F8]: OFF (neutral defaults restored).")
+	else:
+		_refresh_hud("Debug Events [F8]: ON (pulls 1 data/events.csv row per tick).")
+
+
+func _advance_debug_event_on_tick() -> void:
+	var pool: Array[Dictionary] = []
+	for entry in events:
+		if str(entry.get("scope", "jam_30m")).strip_edges() == "jam_30m":
+			pool.append(entry)
+	if pool.is_empty():
+		pool = events
+	if pool.is_empty():
+		active_event = {}
+		return
+	_debug_event_index = (_debug_event_index + 1) % pool.size()
+	active_event = pool[_debug_event_index]
 
 
 func _compute_pitched_price(offer_pct: int, quote: Dictionary) -> int:
@@ -509,6 +555,8 @@ func _restart_from_day_one(reason_text: String = "Restarted Day 1! Gold, tick, a
 	day_ended = false
 	day_quota_met = false
 	_end_haggle()
+	active_event = {}
+	_debug_event_index = -1
 	active_item_index = 0
 	_apply_economy_for_day(day)
 	if _player_node != null:
@@ -593,7 +641,18 @@ func _refresh_visuals() -> void:
 
 
 func _refresh_hud(hint_text: String) -> void:
-	_hud_label.text = "DAY %d  |  GOLD: %d/%d  |  %s  |  PRICE: %dg  |  SHELF: %d/%d  |  TICK: %d/%d" % [
+	var evt_suffix := ""
+	if debug_events_enabled:
+		if active_event.is_empty():
+			evt_suffix = "  |  EVT[F8]: NEXT TICK"
+		else:
+			var evt_mods := _get_active_event_modifiers()
+			evt_suffix = "  |  EVT[F8]: %s (%.2fx, pat %+d)" % [
+				str(evt_mods.get("name", "")),
+				float(evt_mods.get("price_mult", 1.0)),
+				int(evt_mods.get("patience_delta", 0)),
+			]
+	_hud_label.text = "DAY %d  |  GOLD: %d/%d  |  %s  |  PRICE: %dg  |  SHELF: %d/%d  |  TICK: %d/%d%s" % [
 		day,
 		gold,
 		day_quota,
@@ -603,6 +662,7 @@ func _refresh_hud(hint_text: String) -> void:
 		MAX_SHELF_SLOTS,
 		tick,
 		TICKS_PER_DAY,
+		evt_suffix,
 	]
 	var carry_state := active_item_name if carrying_block else "empty"
 	_hint_label.text = "%s  [Hand: %s | Space/E: Interact | Q/Tab: Cycle | F9: Reset]" % [hint_text, carry_state]
