@@ -1,0 +1,6 @@
+id,name,archetype,species,sex_or_gender,pronouns,identity_note,wallet_min,wallet_max,preferred_tags,haggle_tolerance,scope
+char_rabbit_merchant,Pip,Rabbit merchant,rabbit,unspecified,they/them,,80,180,consumable;material,0.85,jam_30m
+char_fox_adventurer,Reynard,Fox adventurer,fox,unspecified,they/them,,140,320,dungeon;rare;weapon,1.00,jam_30m
+char_bear_blacksmith,Barnaby,Bear blacksmith,bear,unspecified,they/them,,120,260,material;metal;weapon,1.05,jam_30m
+char_cat_noble,Duchess Miette,Cat noble,cat,unspecified,they/them,,220,500,rare;cosmetic;branded,0.75,jam_30m
+char_dog_guard,Buster,Dog guard,dog,unspecified,they/them,,100,220,weapon;food;potion,1.20,jam_30m

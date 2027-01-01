@@ -26,6 +26,7 @@ This document discloses all AI-assisted tools used during development for jam co
 | Batch / Date | Asset or Module Path | Scope (`jam_30m` \| `endless_reuse`) | AI Tool Used | Human Review / Cleanup |
 | --- | --- | --- | --- | --- |
 | Batch 1 (2027-01-01) | `.gitignore`, `data/*.csv`, `src/core/csv_registry.gd`, `CREDITS_AI.md` | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
+| Batches 2–4 (2027-01-01) | `project.godot`, `src/greybox/main.gd`, `src/greybox/main.tscn`, `src/core/csv_registry.gd`, `data/deadlines.csv` (greybox shop loop & CSV economy/quota/item cycling wiring) | `jam_30m` | Google Antigravity | Pending author review |
 | _TBD_ | `assets/vfx/chameleon_lens_mask.png` | `jam_30m` | _TBD_ | _TBD_ |
 
 ## Compliance Notes

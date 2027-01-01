@@ -67,6 +67,27 @@ const REQUIRED_COLUMNS := {
 		"unlock_week",
 		"scope",
 	],
+	"characters": [
+		"id",
+		"name",
+		"archetype",
+		"wallet_min",
+		"wallet_max",
+		"preferred_tags",
+		"haggle_tolerance",
+		"scope",
+	],
+	"events": [
+		"id",
+		"name",
+		"event_type",
+		"price_mult",
+		"patience_delta",
+		"trigger_week",
+		"tags",
+		"notes",
+		"scope",
+	],
 }
 
 const NON_EMPTY_COLUMNS := {
@@ -75,6 +96,8 @@ const NON_EMPTY_COLUMNS := {
 	"deadlines": ["id", "week", "day", "due_day", "due_tick", "quota", "gold_due", "scaling_mult", "scope"],
 	"skills": ["id", "unit_id", "name", "skill_type", "unlock_level", "scope"],
 	"recipes": ["id", "output_item_id", "output_qty", "ingredients", "gold_cost", "category", "scope"],
+	"characters": ["id", "name", "archetype", "wallet_min", "wallet_max", "haggle_tolerance", "scope"],
+	"events": ["id", "name", "event_type", "price_mult", "patience_delta", "trigger_week", "scope"],
 }
 
 var _tables: Dictionary = {}
@@ -129,6 +152,134 @@ static func load_deadlines(path: String = "res://data/deadlines.csv") -> Diction
 			deadlines[d] = q
 
 	return deadlines if not deadlines.is_empty() else fallback
+
+
+static func load_characters(path: String = "res://data/characters.csv") -> Array[Dictionary]:
+	var fallback: Array[Dictionary] = [
+		{
+			"id": "char_rabbit_merchant",
+			"name": "Pip",
+			"archetype": "Rabbit merchant",
+			"wallet_min": 80,
+			"wallet_max": 180,
+			"preferred_tags": "consumable;material",
+			"haggle_tolerance": 0.85,
+			"scope": "jam_30m",
+		}
+	]
+	var rows := _read_csv_dicts(path)
+	if rows.is_empty():
+		return fallback
+
+	var characters: Array[Dictionary] = []
+	for row in rows:
+		var char_id := str(row.get("id", "")).strip_edges()
+		if char_id.is_empty():
+			continue
+		var w_min_str := str(row.get("wallet_min", "")).strip_edges()
+		var w_max_str := str(row.get("wallet_max", "")).strip_edges()
+		var tol_str := str(row.get("haggle_tolerance", "")).strip_edges()
+		var entry := row.duplicate()
+		entry["id"] = char_id
+		entry["name"] = str(row.get("name", char_id)).strip_edges()
+		entry["archetype"] = str(row.get("archetype", "Customer")).strip_edges()
+		entry["species"] = str(row.get("species", "unknown")).strip_edges()
+		entry["sex_or_gender"] = str(row.get("sex_or_gender", "unspecified")).strip_edges()
+		entry["pronouns"] = str(row.get("pronouns", "they/them")).strip_edges()
+		entry["identity_note"] = str(row.get("identity_note", "")).strip_edges()
+		entry["wallet_min"] = int(w_min_str) if w_min_str.is_valid_int() else 50
+		entry["wallet_max"] = int(w_max_str) if w_max_str.is_valid_int() else 200
+		entry["preferred_tags"] = str(row.get("preferred_tags", "")).strip_edges()
+		entry["haggle_tolerance"] = float(tol_str) if tol_str.is_valid_float() else 1.0
+		entry["scope"] = str(row.get("scope", "jam_30m")).strip_edges()
+		characters.append(entry)
+
+	return characters if not characters.is_empty() else fallback
+
+
+static func load_haggle_rules(path: String = "res://data/haggle_rules.csv") -> Dictionary:
+	var fallback := {
+		"default": {
+			"id": "haggle_default",
+			"archetype": "default",
+			"preferred_tags": "",
+			"ignored_tags": "",
+			"base_offer_pct": 100,
+			"max_offer_pct": 115,
+			"max_patience": 3,
+			"patience_loss_per_counter": 1,
+			"rarity_mult": 1.0,
+			"scope": "jam_30m",
+		}
+	}
+	var rows := _read_csv_dicts(path)
+	if rows.is_empty():
+		return fallback
+
+	var rules: Dictionary = {}
+	for row in rows:
+		var arch_key := str(row.get("archetype", "")).strip_edges().to_lower().replace(" ", "_")
+		if arch_key.is_empty():
+			continue
+		var base_pct_str := str(row.get("base_offer_pct", "")).strip_edges()
+		var max_pct_str := str(row.get("max_offer_pct", "")).strip_edges()
+		var pat_str := str(row.get("max_patience", "")).strip_edges()
+		var loss_str := str(row.get("patience_loss_per_counter", "")).strip_edges()
+		var rarity_str := str(row.get("rarity_mult", "")).strip_edges()
+		var entry := row.duplicate()
+		entry["archetype"] = arch_key
+		entry["base_offer_pct"] = int(base_pct_str) if base_pct_str.is_valid_int() else 100
+		entry["max_offer_pct"] = int(max_pct_str) if max_pct_str.is_valid_int() else 115
+		entry["max_patience"] = maxi(1, int(pat_str)) if pat_str.is_valid_int() else 3
+		entry["patience_loss_per_counter"] = maxi(1, int(loss_str)) if loss_str.is_valid_int() else 1
+		entry["rarity_mult"] = float(rarity_str) if rarity_str.is_valid_float() else 1.0
+		entry["scope"] = str(row.get("scope", "jam_30m")).strip_edges()
+		rules[arch_key] = entry
+
+	if rules.is_empty():
+		return fallback
+	if not rules.has("default"):
+		rules["default"] = fallback["default"]
+	return rules
+
+
+static func load_events(path: String = "res://data/events.csv") -> Array[Dictionary]:
+	var fallback: Array[Dictionary] = [
+		{
+			"id": "evt_none",
+			"name": "Calm Market",
+			"event_type": "none",
+			"price_mult": 1.0,
+			"patience_delta": 0,
+			"trigger_week": 1,
+			"tags": "",
+			"notes": "Default neutral market",
+			"scope": "jam_30m",
+		}
+	]
+	var rows := _read_csv_dicts(path)
+	if rows.is_empty():
+		return fallback
+
+	var events: Array[Dictionary] = []
+	for row in rows:
+		var evt_id := str(row.get("id", "")).strip_edges()
+		if evt_id.is_empty():
+			continue
+		var mult_str := str(row.get("price_mult", "")).strip_edges()
+		var pat_str := str(row.get("patience_delta", "")).strip_edges()
+		var week_str := str(row.get("trigger_week", "")).strip_edges()
+		var entry := row.duplicate()
+		entry["id"] = evt_id
+		entry["name"] = str(row.get("name", evt_id)).strip_edges()
+		entry["event_type"] = str(row.get("event_type", "market")).strip_edges()
+		entry["price_mult"] = float(mult_str) if mult_str.is_valid_float() else 1.0
+		entry["patience_delta"] = int(pat_str) if pat_str.is_valid_int() else 0
+		entry["trigger_week"] = int(week_str) if week_str.is_valid_int() else 1
+		entry["scope"] = str(row.get("scope", "jam_30m")).strip_edges()
+		events.append(entry)
+
+	return events if not events.is_empty() else fallback
 
 
 static func _read_csv_dicts(path: String) -> Array[Dictionary]:

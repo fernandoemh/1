@@ -1,0 +1,5 @@
+id,name,event_type,price_mult,patience_delta,trigger_week,tags,notes,scope
+evt_market_craze,Market Craze,market,1.35,0,3,craze;price_up,High demand surges shop sale prices,jam_30m
+evt_market_crash,Market Crash,market,0.75,-1,4,crash;price_down,Slump lowers buyer willingness to pay,jam_30m
+evt_rival_wager,Rival Wager,story,1.00,0,4,rival;bet,Rival challenges shopkeeper in Week 4,jam_30m
+evt_endless_surge,Endless Market Surge,market,1.50,0,5,endless;price_up,Post-credits volatile market modifier,endless_reuse
