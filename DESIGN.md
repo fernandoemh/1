@@ -37,6 +37,7 @@
 * Chameleon Lens Rig: Single mask (chameleon_lens_mask, scope: "jam_30m") with chameleon_lens.gdshader (BackBufferCopy viewport refraction) + tint/alpha-feather fallback for web/low-spec GPUs. No opaque combat sheet.
 * Sprite Budget: ~866 estimated (~1,000 ceiling before re-rolls). Reuse body/cast frames across skills; use portrait expression stamps; use shader tints for +1/+2/+3 tiers.
 * Manifest & CSVs: manifest.json is the single asset registry (scope: "jam_30m" | "endless_reuse"). CSVs under data/: items.csv, vendors.csv, characters.csv, haggle_rules.csv, events.csv, deadlines.csv, atmosphere_weather.csv, units.csv, monsters.csv, floors.csv, rooms.csv, loot_tables.csv, hazards.csv, skills.csv, statuses.csv, dungeon_rules.csv, clock_ticks.csv, recipes.csv, dialogue.csv, endings.csv, assets.csv.
+* Draft Monster & Boss Roster: See docs/MONSTERS_AND_BOSSES.md for the reconciled 10-boss / 10-mob draft table, rows 7–10 mapping, procedural telegraph notes, and the jam_30m 4-of-each cut flag (draft roster note; does not alter the 4-hero deferral in Section 4).
 7. Active Toolchain & Guardrails
 * Engine: Godot 4 (thin shell + modular src/).
 * Art Pipeline: Krita colored lineart (no fill, 1–2 poses/expressions in sketches/) -> PixelLab Tier 1 (2,000/mo, resets Feb 1; Map Workshop locked; rotate exposed secret) -> Aseprite v1.3.18.7 cleanup/pivots/atlases.
