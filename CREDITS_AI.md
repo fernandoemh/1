@@ -58,6 +58,7 @@ This document discloses all AI-assisted tools used during development for jam co
 | Batch 38 (2027-01-01) | `DESIGN.md`, `CREDITS_AI.md` (added consolidated Items & Temporary Effects schema note, dual-role examples, `jam_30m` cut rule, and pending Drive tab sync note without modifying `data/*.csv`) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | Batch 39 (2027-01-02) | `src/dungeon/telegraph_loader.gd`, `CREDITS_AI.md` (verified existing draft `TelegraphLoader` cue-lookup stub reading `data/telegraph_cues.json` for `boss_big_slime`, `boss_wendigo`, `boss_lord_death`, and `boss_cerberus`; no code diff needed) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | Batch 40 (2027-01-02) | `docs/ITEMS_AND_EFFECTS.md`, `DESIGN.md`, `CREDITS_AI.md` (authored spreadsheet-aligned item catalog, temporary effects TBD stubs, click-inspect tooltips with exact Chilli Bowl punchline, `endless_reuse` deferral flags, and `DESIGN.md` reference) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
+| Batch 41 (2027-01-02) | `docs/ITEMS_AND_EFFECTS.md`, `docs/DATA_HYGIENE.md`, `CREDITS_AI.md` (added `spreadsheet_audit_notes` block in `ITEMS_AND_EFFECTS.md` and brief `DATA_HYGIENE.md` rulebook for required columns, ID formats, `scope_flag` values, and CSV-safe tooltip rules) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | _TBD_ | `assets/vfx/chameleon_lens_mask.png` | `jam_30m` | _TBD_ | _TBD_ |
 
 ## Compliance Notes

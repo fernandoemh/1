@@ -105,3 +105,9 @@
 - Clicking any displayed shop item or backpack slot opens a compact click-inspect tooltip displaying `name`, `category`/`sub_category`, restore/effect tags, and flavor text.
 - **Locked Copy**: `food_chilli_bowl` (**Chilli Bowl**) must use the exact punchline: `"When these are hot, it's nuts."` — do not rewrite or substitute alternate jokes.
 - Non-core `endless_reuse` entries remain documented here for spreadsheet parity without expanding the `jam_30m` icon/sprite budget.
+
+## `spreadsheet_audit_notes`
+
+- **ID & `scope_flag` columns**: Ensure every spreadsheet row carries a stable snake_case `id` (`food_*`, `pot_*`, `quest_*`, `mat_*`, `lux_*`, `fx_*`) and an explicit `scope_flag` (`jam_30m` | `endless_reuse`) prior to CSV sync so `CsvRegistry` / `tools/check_csvs.py` validation stays strict.
+- **Food cooldown & balance review**: Review `restore_hp`/`restore_mp`, `spoilage_ticks`, consumption cooldowns, and `Well Fed` / `Sugar Rush` durations across Produce, Salty, and Sweet tiers so food does not undercut `Life Potion`, `Mana Potion`, or `vitality.hp_regen_pct`.
+- **CSV-safe tooltip separation**: Store click-inspect tooltip copy (especially strings containing commas, apostrophes, or quotes such as Chilli Bowl's `"When these are hot, it's nuts."`) in a separate `id`-keyed tooltip JSON or quoted localization table rather than inline in `data/items.csv`.
