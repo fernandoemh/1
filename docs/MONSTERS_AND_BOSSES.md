@@ -82,3 +82,32 @@ All combat telegraphs are rendered **procedurally** in Godot 4 (`CanvasItem` dra
    - Bosses: `sfx_telegraph_boss_heavy`, `sfx_telegraph_boss_lethal_alarm`, `sfx_telegraph_boss_lock_chime`, `sfx_impact_boss_lethal`.
 5. **Escalation Formula (`stage_escalation`)**:
    - `enemy_dmg = base_enemy_dmg * (1.0 + (stage - 1) * 0.15)` across `jam_30m` Stages 1–10 (`* 1.25` on boss stages); `endless_reuse` adds `endless_extra_dmg_ramp_per_stage: 0.20` plus `endless_scaling` per-floor multipliers.
+
+## Draft `jam_30m` 4+4 Core Roster & `data/telegraph_cues.json` Links
+
+Draft cut linking the **4 `jam_30m` core bosses** and **4 `jam_30m` core mobs** directly to cue IDs in `data/telegraph_cues.json`, while flagging the **remaining 12** roster entries (6 bosses + 6 mobs) as `endless_reuse`.
+
+### 4 `jam_30m` Core Bosses
+
+| Slot | Boss ID & Name | Scope | Heavy Cue ID (`lock_ratio: 0.75`) | Lethal Cue ID (`lock_ratio: 0.80`) |
+| --- | --- | --- | --- | --- |
+| 1 | `boss_big_slime` — Big Slime | `jam_30m` | `cue_big_slime_belly_drop` (`circle`) | `cue_big_slime_swallow_crush` (`circle`) |
+| 2 | `boss_wendigo` — Wendigo | `jam_30m` | `cue_wendigo_frost_howl` (`cone`) | `cue_wendigo_antler_charge` (`line`) |
+| 3 | `boss_lord_death` — Lord Death | `jam_30m` | `cue_lord_death_scythe_reap` (`cone`) | `cue_lord_death_soul_collapse` (`ring`) |
+| 4 | `boss_cerberus` — Cerberus | `jam_30m` | `cue_cerberus_hellhound_lunge` (`line`) | `cue_cerberus_tri_flame_breath` (`cone`) |
+
+> Note: Existing story-contract cues (`cue_slime_titan_slam`, `cue_prismatic_obliteration_beam`, `cue_gilded_guillotine_cleave`, `cue_back_hole_collapse`, and `endless_reuse` `cue_debt_collectors_verdict`) remain preserved in `data/telegraph_cues.json` for schema parity with `data/combat_balance.json`.
+
+### 4 `jam_30m` Core Mobs
+
+| Slot | Mob ID & Name | Scope | Monster Heavy Cue ID (`lock_ratio: 0.70`, `1000–2000 ms`) |
+| --- | --- | --- | --- |
+| 1 | `mob_puddle_slime` — Puddle Slime | `jam_30m` | `cue_monster_heavy_slam` (`circle`) |
+| 2 | `mob_cavern_gnawer` — Cavern Gnawer | `jam_30m` | `cue_monster_heavy_lunge` (`line`) |
+| 3 | `mob_runic_wisp` — Runic Wisp | `jam_30m` | `cue_monster_heavy_lunge` (`line`) |
+| 4 | `mob_vault_mimic` — Vault Mimic | `jam_30m` | `cue_monster_heavy_slam` (`circle`) |
+
+### Remaining 12 Roster Entries (`endless_reuse`)
+
+- **6 Deferred Bosses (`endless_reuse`)**: `boss_moss_boar`, `boss_mycelium_matriarch`, `boss_crystal_golem`, `boss_tome_sentinel`, `boss_coin_chimera`, `boss_ledger_automaton` (post-credits `boss_endless_rival_rematch` also runs under `endless_reuse` via `cue_debt_collectors_verdict`).
+- **6 Deferred Mobs (`endless_reuse`)**: `mob_spore_hopper`, `mob_cinder_imp`, `mob_aether_hound`, `mob_clockwork_beetle`, `mob_gilded_sentry`, `mob_contraband_goon`.
