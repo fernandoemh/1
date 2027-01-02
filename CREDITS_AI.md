@@ -52,6 +52,7 @@ This document discloses all AI-assisted tools used during development for jam co
 | Batch 31 (2027-01-01) | `manifest.json`, `CREDITS_AI.md` (verified all 5 `sketches/` PNGs on disk and aligned 4 turnaround `manifest.json` paths to actual `.png.png` filenames) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | Batch 32 (2027-01-01) | `DESIGN.md`, `CREDITS_AI.md` (recorded 4-hero `jam_30m` roster cap — Mercenary Lion, Archer Rabbit, Mage Squirrel, Thief Cat — deferring remaining 8 heroes to `endless_reuse`) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | Batch 34 (2027-01-01) | `docs/MONSTERS_AND_BOSSES.md`, `DESIGN.md`, `CREDITS_AI.md` (authored reconciled 10-boss / 10-mob draft roster, rows 7–10 mapping, procedural telegraph notes, `jam_30m` 4-of-each cut flag, and `DESIGN.md` draft roster note) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
+| Batch 35 (2027-01-01) | `data/telegraph_cues.json`, `CREDITS_AI.md` (added `jam_30m` heavy/lethal telegraph cue entries for Big Slime, Wendigo, Lord Death, and Cerberus using `line`/`circle`/`cone`/`ring` schemas and `lock_ratio_defaults`) | `jam_30m` | Google Antigravity | Pending author review |
 | _TBD_ | `assets/vfx/chameleon_lens_mask.png` | `jam_30m` | _TBD_ | _TBD_ |
 
 ## Compliance Notes

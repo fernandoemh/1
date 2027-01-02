@@ -174,6 +174,102 @@
       "params": { "inner_radius_px": 56.0, "outer_radius_px": 210.0 },
       "sfx_id": "sfx_telegraph_boss_lethal_alarm",
       "scope": "endless_reuse"
+    },
+    {
+      "id": "cue_big_slime_belly_drop",
+      "owner_type": "boss",
+      "boss_id": "boss_big_slime",
+      "mechanic_id": "big_slime_belly_drop",
+      "shape": "circle",
+      "severity": "heavy",
+      "lock_ratio": 0.75,
+      "params": { "radius_px": 96.0 },
+      "sfx_id": "sfx_telegraph_boss_heavy",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_big_slime_swallow_crush",
+      "owner_type": "boss",
+      "boss_id": "boss_big_slime",
+      "mechanic_id": "big_slime_swallow_crush",
+      "shape": "circle",
+      "severity": "lethal",
+      "lock_ratio": 0.8,
+      "params": { "radius_px": 132.0 },
+      "sfx_id": "sfx_telegraph_boss_lethal_alarm",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_wendigo_frost_howl",
+      "owner_type": "boss",
+      "boss_id": "boss_wendigo",
+      "mechanic_id": "wendigo_frost_howl",
+      "shape": "cone",
+      "severity": "heavy",
+      "lock_ratio": 0.75,
+      "params": { "radius_px": 150.0, "arc_deg": 75.0 },
+      "sfx_id": "sfx_telegraph_boss_heavy",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_wendigo_antler_charge",
+      "owner_type": "boss",
+      "boss_id": "boss_wendigo",
+      "mechanic_id": "wendigo_antler_charge",
+      "shape": "line",
+      "severity": "lethal",
+      "lock_ratio": 0.8,
+      "params": { "length_px": 340.0, "width_px": 52.0 },
+      "sfx_id": "sfx_telegraph_boss_lethal_alarm",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_lord_death_scythe_reap",
+      "owner_type": "boss",
+      "boss_id": "boss_lord_death",
+      "mechanic_id": "lord_death_scythe_reap",
+      "shape": "cone",
+      "severity": "heavy",
+      "lock_ratio": 0.75,
+      "params": { "radius_px": 168.0, "arc_deg": 100.0 },
+      "sfx_id": "sfx_telegraph_boss_heavy",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_lord_death_soul_collapse",
+      "owner_type": "boss",
+      "boss_id": "boss_lord_death",
+      "mechanic_id": "lord_death_soul_collapse",
+      "shape": "ring",
+      "severity": "lethal",
+      "lock_ratio": 0.8,
+      "params": { "inner_radius_px": 60.0, "outer_radius_px": 196.0 },
+      "sfx_id": "sfx_telegraph_boss_lethal_alarm",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_cerberus_hellhound_lunge",
+      "owner_type": "boss",
+      "boss_id": "boss_cerberus",
+      "mechanic_id": "cerberus_hellhound_lunge",
+      "shape": "line",
+      "severity": "heavy",
+      "lock_ratio": 0.75,
+      "params": { "length_px": 260.0, "width_px": 46.0 },
+      "sfx_id": "sfx_telegraph_boss_heavy",
+      "scope": "jam_30m"
+    },
+    {
+      "id": "cue_cerberus_tri_flame_breath",
+      "owner_type": "boss",
+      "boss_id": "boss_cerberus",
+      "mechanic_id": "cerberus_tri_flame_breath",
+      "shape": "cone",
+      "severity": "lethal",
+      "lock_ratio": 0.8,
+      "params": { "radius_px": 190.0, "arc_deg": 110.0 },
+      "sfx_id": "sfx_telegraph_boss_lethal_alarm",
+      "scope": "jam_30m"
     }
   ]
 }
