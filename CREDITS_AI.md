@@ -56,6 +56,7 @@ This document discloses all AI-assisted tools used during development for jam co
 | Batch 36 (2027-01-01) | `docs/MONSTERS_AND_BOSSES.md`, `CREDITS_AI.md` (added draft `jam_30m` 4+4 core boss/mob section linking to `data/telegraph_cues.json` IDs and flagging remaining 12 roster entries as `endless_reuse`) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | Batch 37 (2027-01-01) | `src/dungeon/telegraph_loader.gd`, `CREDITS_AI.md` (added draft `TelegraphLoader` cue-lookup helper stub reading `data/telegraph_cues.json` and wiring the 4 `jam_30m` core boss IDs) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | Batch 38 (2027-01-01) | `DESIGN.md`, `CREDITS_AI.md` (added consolidated Items & Temporary Effects schema note, dual-role examples, `jam_30m` cut rule, and pending Drive tab sync note without modifying `data/*.csv`) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
+| Batch 39 (2027-01-02) | `src/dungeon/telegraph_loader.gd`, `CREDITS_AI.md` (verified existing draft `TelegraphLoader` cue-lookup stub reading `data/telegraph_cues.json` for `boss_big_slime`, `boss_wendigo`, `boss_lord_death`, and `boss_cerberus`; no code diff needed) | `jam_30m`, `endless_reuse` | Google Antigravity | Pending author review |
 | _TBD_ | `assets/vfx/chameleon_lens_mask.png` | `jam_30m` | _TBD_ | _TBD_ |
 
 ## Compliance Notes
